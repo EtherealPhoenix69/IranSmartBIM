@@ -1,33 +1,39 @@
 # IranSmartBIM
 
-> Modular BIM and construction office platform focused on Iranian workflows.
+> Modular BIM and construction-office engineering platform focused on Iranian workflows.
 
-IranSmartBIM is an open, modular platform for building design, quantity takeoff, cost estimation, project controls and construction-office workflows.
+The original modular platform skeleton remains under `src/`. A separate, browsable desktop application is maintained under [`office/`](office/).
 
-## Available application packages
+## Office Professional v0.9.4
 
-### Office Professional v0.9.3
+The Python/PySide6 + SQLite desktop app supports multi-project contracts, the 1404 Abniyeh pricebook, takeoff/estimates, coefficients, statements, payment tracking and Excel/PDF reports.
 
-A Persian desktop application for quantity surveying and contractor-office workflows is available in [releases/v0.9.3](releases/v0.9.3/).
+- [Browse the full Office Professional source](office/)
+- [Download source release ZIP](releases/v0.9.4/IranSmartBIM_Office_Professional_v0.9.4.zip)
+- [v0.9.4 release notes](office/RELEASE_NOTES_v0.9.4.md)
+- [Database migration and backup notes](office/docs/database_migrations.md)
+- [Linux and Python CI workflow](.github/workflows/office-ci.yml)
+- [Windows EXE build workflow](.github/workflows/office-windows.yml)
 
-It includes:
-- Multi-project and contract management
-- Iran 1404 Abniyeh pricebook import/search
-- Quantity takeoff and cost estimation
-- Contract coefficients, waste, transport and direct costs
-- Interim statement periods and archived statement snapshots
-- Project payment register
-- Excel/PDF reports
-- Windows build scripts and CI workflows
+### Run source code
 
-See [the v0.9.3 release notes](releases/v0.9.3/RELEASE_NOTES.md) and [release package README](releases/v0.9.3/README.md).
+```bash
+cd office
+python -m pip install -r requirements.txt
+# Set PYTHONPATH=src on Windows; use the following on macOS/Linux:
+PYTHONPATH=src python -m iran_smart_bim.app
+```
 
-**Validation:** 13 automated tests passed; the five-storey regression scenario reconciles estimate and cumulative statements with zero Rial difference. GUI launch and native Windows EXE generation still need validation on Windows.
+On Windows PowerShell, run `$env:PYTHONPATH = "src"` before `python -m iran_smart_bim.app`.
 
-## Existing modular platform skeleton
+### Quality assurance
 
-The repository's original modular architecture remains under `src/`, with tests and project documentation alongside it. The Office Professional desktop package is published separately under `releases/` to avoid silently replacing unrelated modules.
+v0.9.4 local verification: 20 Python tests passed and the Qt GUI smoke test was skipped because PySide6 was unavailable locally. The five-storey regression estimate equalled cumulative statements (0 Rial discrepancy). GitHub Actions performs Python/Qt CI and a native Windows build when triggered; those results must be checked before declaring a Windows EXE validated.
+
+## Office Professional v0.9.3
+
+The previous package remains available under [`releases/v0.9.3/`](releases/v0.9.3/).
 
 ## License
 
-MIT License
+MIT License.
