@@ -55,6 +55,27 @@ jobs:
           & $compiler "/DMyAppVersion=$version" installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
           if (!(Test-Path "installer-dist/IranSmartBIM-Setup-$version.exe")) { throw "Installer missing" }
+      - name: Test silent installation, installed EXE and uninstall data preservation
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "installer-dist/*.exe" | Select-Object -First 1
+          if (!$installer) { throw "Installer missing" }
+          $dir = Join-Path $env:RUNNER_TEMP "IranSmartBIM-install-test"
+          $userdata = Join-Path $env:LOCALAPPDATA "IranSmartBIM"
+          New-Item -ItemType Directory -Force $userdata | Out-Null
+          $sentinel = Join-Path $userdata "ci-preserve.txt"
+          Set-Content $sentinel "preserve user data"
+          $p = Start-Process $installer.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`" /TASKS=" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Install failed: $($p.ExitCode)" }
+          $exe = Join-Path $dir "IranSmartBIM.exe"
+          if (!(Test-Path $exe)) { throw "Installed EXE missing" }
+          $p = Start-Process $exe -ArgumentList "--smoke-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installed EXE smoke test failed" }
+          $uninstall = Join-Path $dir "unins000.exe"
+          $p = Start-Process $uninstall -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path $exe)) { throw "Uninstall failed" }
+          if (!(Test-Path $sentinel) -or (Get-Content $sentinel) -ne "preserve user data") { throw "Uninstall damaged user data" }
+          Remove-Item $sentinel
       - name: Publish Windows installer
         uses: actions/upload-artifact@v4
         with:

@@ -1,3 +1,8 @@
+# Office v1.0.0-rc.1
+
+- Legacy financial adoption without repricing; direct migration integration test from v0.9.4.
+- Installer install/start/uninstall and user-data preservation gate.
+
 # Office v0.9.9
 
 - Validated restore with pre-restore safety snapshot, future-schema protection and safe spreadsheet/PDF exports.

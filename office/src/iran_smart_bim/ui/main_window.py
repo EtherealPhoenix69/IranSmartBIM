@@ -18,7 +18,7 @@ from ..calculation import calculate_line
 from ..services.pricebook import search_items, price_lists, chapters, get_item, update_analysis
 from ..services.importers import import_price_csv
 from ..services.statements import create_statement, statement_rows
-from ..services.finance import add_rule, expire_rule, transition, summary
+from ..services.finance import add_rule, expire_rule, transition, summary, adopt_legacy_statement
 from .resource_dialog import ResourceDialog
 from .drawing_dialog import DrawingDialog
 from .cost_control_dialog import CostControlDialog
@@ -28,7 +28,7 @@ from ..services.excel_report import build_estimate_xlsx
 from ..services.reporting import pdf_report
 
 APP_NAME = "IranSmartBIM"
-APP_VERSION = "0.9.9"
+APP_VERSION = "1.0.0-rc.1"
 ROOT = Path(__file__).resolve().parents[3]
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 if IS_FROZEN:
@@ -284,7 +284,20 @@ class MainWindow(QMainWindow):
         actions=QHBoxLayout()
         for label,target in [('بررسی','reviewed'),('بازگشت به پیش‌نویس','draft'),('تأیید نهایی','approved')]:
             button=QPushButton(label); button.clicked.connect(lambda checked=False,t=target:self.change_statement_status(t)); actions.addWidget(button)
+        legacy=QPushButton('ثبت اطلاعات مالی صورت‌وضعیت قدیمی');legacy.clicked.connect(self.adopt_legacy);actions.addWidget(legacy)
         lay.addLayout(actions)
+    def adopt_legacy(self):
+        sid,_=self.current_statement_rows()
+        if not sid:return
+        dialog=QDialog(self);dialog.setWindowTitle('تطبیق سوابق مالی قدیمی');form=QFormLayout(dialog)
+        day=QLineEdit();actor=QLineEdit();evidence=QLineEdit();deductions=QLineEdit()
+        for label,w in [('تاریخ میلادی صورت‌وضعیت YYYY-MM-DD',day),('مسئول تطبیق',actor),('شماره و منبع سند تاریخی',evidence),('کسورات واقعی سند (ریال؛ صفر را صریح وارد کنید)',deductions)]:form.addRow(label,w)
+        buttons=QDialogButtonBox(QDialogButtonBox.Save|QDialogButtonBox.Cancel);buttons.accepted.connect(dialog.accept);buttons.rejected.connect(dialog.reject);form.addRow(buttons)
+        if dialog.exec()!=QDialog.Accepted:return
+        if QMessageBox.question(self,'تأیید','مبالغ از سند اصلی بررسی شده‌اند؟ مقدار و قیمت تاریخی تغییر نمی‌کنند.')!=QMessageBox.Yes:return
+        try:
+            adopt_legacy_statement(self.con,self.project_id,sid,day.text(),actor.text(),evidence.text(),deductions.text());self.refresh_statements();self.refresh_finance()
+        except Exception as exc:QMessageBox.warning(self,'خطا',str(exc))
     def change_statement_status(self,target):
         sid,rows=self.current_statement_rows()
         if not sid: return
