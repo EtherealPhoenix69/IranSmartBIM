@@ -1,0 +1,43 @@
+{
+  "source_file": "fehrest-baha-abniyeh-1404(1).xlsx",
+  "year": 1404,
+  "discipline": "ابنیه",
+  "data_rows": 1565,
+  "ignored_rows": 7,
+  "duplicate_codes": {
+    "010201": 2
+  },
+  "chapter_count": 29,
+  "chapters": {
+    "01": 113,
+    "02": 22,
+    "03": 45,
+    "04": 39,
+    "05": 22,
+    "06": 45,
+    "07": 29,
+    "08": 35,
+    "09": 85,
+    "10": 19,
+    "11": 60,
+    "12": 80,
+    "13": 27,
+    "14": 46,
+    "16": 82,
+    "17": 44,
+    "18": 103,
+    "19": 104,
+    "20": 29,
+    "21": 23,
+    "22": 144,
+    "23": 117,
+    "24": 43,
+    "25": 45,
+    "26": 16,
+    "27": 29,
+    "28": 13,
+    "41": 46,
+    "99": 60
+  },
+  "note": "Chapter titles are derived as 'فصل XX' because the uploaded workbook contains no separate chapter-title column."
+}

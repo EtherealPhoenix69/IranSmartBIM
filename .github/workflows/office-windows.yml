@@ -1,0 +1,45 @@
+name: Office Professional Windows build
+on:
+  push:
+    branches: [master, office-v0.9.4, 'office-*']
+    paths:
+      - 'office/**'
+      - '.github/workflows/office-windows.yml'
+  pull_request:
+    paths:
+      - 'office/**'
+      - '.github/workflows/office-windows.yml'
+  workflow_dispatch:
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: office
+    env:
+      PYTHONPATH: src
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run unit tests and Qt smoke test
+        run: python -m pytest -q tests
+      - name: Build Windows EXE
+        run: python -m PyInstaller --noconfirm --clean pyinstaller.spec
+      - name: Verify executable exists
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/IranSmartBIM.exe")) { throw "Windows EXE was not created" }
+          $exe = Get-Item "dist/IranSmartBIM.exe"
+          if ($exe.Length -lt 1000000) { throw "Windows EXE is unexpectedly small" }
+          Write-Host "Built $($exe.FullName): $($exe.Length) bytes"
+      - name: Publish CI build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IranSmartBIM-Office-v0.9.4-Windows
+          path: office/dist/IranSmartBIM.exe
+          if-no-files-found: error
