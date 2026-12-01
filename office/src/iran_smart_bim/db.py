@@ -10,7 +10,9 @@ from .services.backups import create_backup, verify_integrity
 
 from .services.finance import SCHEMA as FINANCE_SCHEMA
 
-SCHEMA_VERSION = 95
+from .services.resources import SCHEMA as RESOURCE_SCHEMA
+
+SCHEMA_VERSION = 96
 
 SCHEMA = r'''
 PRAGMA foreign_keys=ON;
@@ -219,7 +221,7 @@ def connect(path='data/iransmartbim.db'):
     con.row_factory = sqlite3.Row
     con.execute('PRAGMA foreign_keys=ON')
     con.execute('PRAGMA busy_timeout=5000')
-    con.executescript(SCHEMA + FINANCE_SCHEMA)
+    con.executescript(SCHEMA + FINANCE_SCHEMA + RESOURCE_SCHEMA)
     _migrate_price_items(con)
     _ensure_columns(con, 'projects', PROJECT_COLUMNS)
     _migrate_project_payments(con)
