@@ -70,6 +70,16 @@ def snapshot(con, sid, project_id, as_of, adjustment_source, scope="interim"):
         work=excluded.work,adjustment=excluded.adjustment,deductions=excluded.deductions,net=excluded.net,details_json=excluded.details_json""",
         (sid,day,adjustment_source,str(work),str(adjustment),str(total),str(gross-total),json.dumps(details,ensure_ascii=False)))
 
+def expire_rule(con, project_id, rule_id, effective_until):
+    """Expire a rule for future snapshots; already-issued snapshots never change."""
+    day = date.fromisoformat(effective_until).isoformat()
+    with con:
+        rule = con.execute("SELECT effective_from FROM deduction_rules WHERE id=? AND project_id=?", (rule_id,project_id)).fetchone()
+        if rule is None or day < rule["effective_from"]:
+            raise ValueError("Invalid rule or expiry date")
+        con.execute("UPDATE deduction_rules SET effective_until=? WHERE id=? AND project_id=?", (day,rule_id,project_id))
+
+
 def transition(con, project_id, sid, target, actor):
     if not actor.strip():
         raise ValueError("Actor required")

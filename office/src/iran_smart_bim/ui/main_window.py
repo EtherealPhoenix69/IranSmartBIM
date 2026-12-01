@@ -15,7 +15,7 @@ from ..calculation import calculate_line
 from ..services.pricebook import search_items, price_lists, chapters, get_item, update_analysis
 from ..services.importers import import_price_csv
 from ..services.statements import create_statement, statement_rows
-from ..services.finance import add_rule, transition, summary
+from ..services.finance import add_rule, expire_rule, transition, summary
 from datetime import date
 from PySide6.QtWidgets import QInputDialog
 from ..services.excel_report import build_estimate_xlsx
@@ -272,6 +272,7 @@ class MainWindow(QMainWindow):
         if not sid: return
         actor,ok=QInputDialog.getText(self,'ثبت تغییر وضعیت','نام مسئول')
         if not ok: return
+        if QMessageBox.question(self,'تغییر وضعیت',f'وضعیت صورت‌وضعیت انتخاب‌شده به {target} تغییر کند؟')!=QMessageBox.Yes: return
         try:
             transition(self.con,self.project_id,sid,target,actor); self.refresh_statements(); self.refresh_finance(); self.apply_project_summary()
         except Exception as exc: QMessageBox.warning(self,'خطا',str(exc))
@@ -284,6 +285,7 @@ class MainWindow(QMainWindow):
         for label,widget in [("تاریخ پرداخت",self.pay_date),("شرح",self.pay_desc),("شماره مرجع",self.pay_ref),("مبلغ (ریال)",self.pay_amount)]: f.addRow(label,widget)
         f.addRow(add); lay.addWidget(c)
         rule=QPushButton('تعریف کسور قراردادی'); rule.clicked.connect(self.add_deduction_rule); lay.addWidget(rule)
+        rules=QPushButton('مشاهده و پایان اعتبار کسورات'); rules.clicked.connect(self.manage_deduction_rules); lay.addWidget(rules)
         self.certified_summary=QLabel(); self.certified_summary.setWordWrap(True); lay.addWidget(self.certified_summary)
         self.finance_table=QTableWidget(0,5); self.finance_table.setHorizontalHeaderLabels(["تاریخ","شرح","شماره مرجع","مبلغ (ریال)","شناسه"]); self.finance_table.setSelectionBehavior(QAbstractItemView.SelectRows); self.finance_table.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch); lay.addWidget(self.finance_table,1)
         row=QHBoxLayout(); remove=QPushButton("حذف پرداخت انتخاب‌شده"); remove.setProperty("class","Secondary"); remove.clicked.connect(self.remove_payment); row.addWidget(remove); row.addStretch()
@@ -654,7 +656,7 @@ class MainWindow(QMainWindow):
                 'other_direct':row['other_direct_amount_current']})
         total=sum(float(row['final']) for row in data)
         if kind=='xlsx': build_estimate_xlsx(path,self.pname.text(),data,total,self.get_coefficients(),statement='صورت‌وضعیت',finance=summary(self.con,self.project_id))
-        else: pdf_report(path,self.pname.text(),data,total,statement='صورت‌وضعیت')
+        else: pdf_report(path,self.pname.text(),data,total,statement='صورت‌وضعیت',finance=summary(self.con,self.project_id))
         QMessageBox.information(self,'گزارش','فایل صورت‌وضعیت ایجاد شد.')
     def apply_project_summary(self):
         if not hasattr(self,'metrics'): return
@@ -683,6 +685,20 @@ class MainWindow(QMainWindow):
         for label,value in zip(self.metrics,values): label.setText(value)
         if hasattr(self,'progress_fin'): self.progress_fin.setValue(int(min(100,max(0,progress))))
         if hasattr(self,'dashboard_hint'): self.dashboard_hint.setText(f"پروژه فعال: {project['name']} | کارکرد ثبت‌شده: {earned:,.0f} ریال | پرداخت: {paid:,.0f} ریال")
+    def manage_deduction_rules(self):
+        if not self.project_id: return
+        rows=self.con.execute('SELECT * FROM deduction_rules WHERE project_id=? ORDER BY id',(self.project_id,)).fetchall()
+        if not rows: return QMessageBox.information(self,'کسورات','قاعده‌ای وجود ندارد')
+        dialog=QDialog(self); dialog.setWindowTitle('قواعد کسور'); dialog.resize(1000,400); layout=QVBoxLayout(dialog)
+        table=QTableWidget(len(rows),8); table.setHorizontalHeaderLabels(['عنوان','درصد','مبنا','گردکردن','دامنه','شروع','پایان','منبع']); table.setEditTriggers(QAbstractItemView.NoEditTriggers); table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        for i,row in enumerate(rows):
+            for j,key in enumerate(['name','rate','basis','rounding','scope','effective_from','effective_until','source']): table.setItem(i,j,QTableWidgetItem(str(row[key] or '')))
+        layout.addWidget(table); close=QPushButton('پایان اعتبار ردیف انتخابی'); layout.addWidget(close); close.clicked.connect(dialog.accept)
+        if dialog.exec()!=QDialog.Accepted or table.currentRow()<0: return
+        end,ok=QInputDialog.getText(self,'تاریخ آخرین اعتبار','YYYY-MM-DD (میلادی)')
+        if not ok: return
+        try: expire_rule(self.con,self.project_id,rows[table.currentRow()]['id'],end)
+        except Exception as exc: QMessageBox.warning(self,'خطا',str(exc))
     def add_deduction_rule(self):
         if not self.project_id: return QMessageBox.warning(self,'کسورات','ابتدا پروژه را انتخاب کنید')
         dialog=QDialog(self); dialog.setWindowTitle('کسورات قراردادی'); f=QFormLayout(dialog)
