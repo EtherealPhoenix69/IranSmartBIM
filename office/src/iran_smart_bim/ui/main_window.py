@@ -16,13 +16,14 @@ from ..services.pricebook import search_items, price_lists, chapters, get_item, 
 from ..services.importers import import_price_csv
 from ..services.statements import create_statement, statement_rows
 from ..services.finance import add_rule, expire_rule, transition, summary
+from .resource_dialog import ResourceDialog
 from datetime import date
 from PySide6.QtWidgets import QInputDialog
 from ..services.excel_report import build_estimate_xlsx
 from ..services.reporting import pdf_report
 
 APP_NAME = "IranSmartBIM"
-APP_VERSION = "0.9.5"
+APP_VERSION = "0.9.6"
 ROOT = Path(__file__).resolve().parents[3]
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 if IS_FROZEN:
@@ -246,7 +247,11 @@ class MainWindow(QMainWindow):
         actions=QHBoxLayout(); cmp=QPushButton("مقایسه ردیف‌های انتخاب‌شده"); cmp.setProperty("class","Secondary"); cmp.clicked.connect(self.compare_prices); an=QPushButton("ویرایش آنالیز بها"); an.setProperty("class","Secondary"); an.clicked.connect(self.edit_analysis); multi=QPushButton("افزودن انتخاب‌شده‌ها به متره"); multi.setProperty("class","Primary"); multi.clicked.connect(self.add_selected_prices_to_takeoff); imp=QPushButton("Import CSV"); imp.setProperty("class","Secondary"); imp.clicked.connect(self.import_price); actions.addWidget(cmp); actions.addWidget(an); actions.addWidget(multi); actions.addStretch(); actions.addWidget(imp); lay.addLayout(actions)
     def build_analysis(self,lay):
         self.section_header(lay,"آنالیز بها","ترکیب مصالح، دستمزد، ماشین‌آلات و سایر")
-        c=Card(); l=QVBoxLayout(c); self.analysis_summary=QLabel("یک ردیف را در فهرست‌بها انتخاب کنید."); l.addWidget(self.analysis_summary); lay.addWidget(c); lay.addStretch()
+        c=Card(); l=QVBoxLayout(c); self.analysis_summary=QLabel("یک ردیف را در فهرست‌بها انتخاب کنید."); l.addWidget(self.analysis_summary); lay.addWidget(c)
+        recipes=QPushButton('بانک منابع و آنالیز قیمت واحد متره'); recipes.clicked.connect(self.open_resource_dialog); lay.addWidget(recipes); lay.addStretch()
+    def open_resource_dialog(self):
+        if not self.project_id: return QMessageBox.warning(self,'منابع','پروژه فعال را انتخاب کنید')
+        ResourceDialog(self,self.con,self.project_id).exec(); self.refresh_takeoff()
     def build_coeff(self,lay):
         self.section_header(lay,"ضرایب پیمان","تعریف و تخصیص ضرایب به پروژه فعال")
         c=Card(); f=QGridLayout(c); self.cname=QLineEdit(); self.ccode=QLineEdit(); self.ckind=QComboBox(); self.ckind.addItems(["percent","factor"]); self.cvalue=QDoubleSpinBox(); self.cvalue.setRange(-1000,1000); self.cvalue.setDecimals(3); self.cbasis=QComboBox(); self.cbasis.addItems(["direct","all"]); self.cseq=QSpinBox(); self.cseq.setRange(1,999); self.cseq.setValue(10); b=QPushButton("افزودن ضریب"); b.setProperty("class","Primary"); b.clicked.connect(self.add_coefficient)

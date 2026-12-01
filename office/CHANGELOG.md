@@ -1,3 +1,7 @@
+# Office v0.9.6
+
+- Project resource bank and unit-price recipes with explicit price application and immutable analysis snapshots.
+
 # Office v0.9.5
 
 - Contract-specific dated deduction rules, adjustment source, financial snapshots, approval audit and cumulative finance reports.
