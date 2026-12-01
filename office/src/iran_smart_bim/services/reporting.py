@@ -44,7 +44,7 @@ def _font(path: str | None, size: int):
     return ImageFont.load_default()
 
 
-def pdf_report(path, project_name, rows, total, statement=None):
+def pdf_report(path, project_name, rows, total, statement=None, finance=None):
     try:
         from reportlab.pdfgen import canvas
         from reportlab.lib.pagesizes import A4, landscape
@@ -114,6 +114,19 @@ def pdf_report(path, project_name, rows, total, statement=None):
         page_img.save(image_path)
         temp_images.append(image_path)
         c.drawImage(str(image_path), (page_w - scaled_w) / 2, margin, width=scaled_w, height=page_img.height * scale, preserveAspectRatio=True)
+        c.showPage()
+    if finance is not None:
+        img = Image.new('RGB',(width,int((page_h-2*margin)/scale)),'white')
+        draw=ImageDraw.Draw(img)
+        draw.text((width//2,40),_rtl('خلاصه مالی تجمعی پروژه (ریال)'),font=bold,fill='#17365D',anchor='mm')
+        labels={'work':'کارکرد تأییدشده','adjustment':'تعدیل','deductions':'کسورات','approved':'خالص تأییدشده','paid':'پرداخت','outstanding':'مانده مطالبات','legacy_approved_without_snapshot':'صورت‌وضعیت قدیمی فاقد اطلاعات مالی'}
+        for i,(key,value) in enumerate(finance.items()):
+            y=100+i*55
+            draw.rectangle((50,y,width-50,y+48),fill='#F4F7FB' if i%2 else '#D9E2F3')
+            draw.text((width-75,y+24),_rtl(labels.get(key,key)),font=regular,fill='#17365D',anchor='rm')
+            draw.text((75,y+24),f'{value:,.0f}',font=regular,fill='#17365D',anchor='lm')
+        from reportlab.lib.utils import ImageReader
+        c.drawImage(ImageReader(img),(page_w-scaled_w)/2,margin,width=scaled_w,height=img.height*scale)
         c.showPage()
     c.save()
     for image_path in temp_images:

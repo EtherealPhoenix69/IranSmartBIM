@@ -1,3 +1,8 @@
+# Office v0.9.5
+
+- Contract-specific dated deduction rules, adjustment source, financial snapshots, approval audit and cumulative finance reports.
+- Five-floor regression and legacy migration tests.
+
 # Changelog
 
 ## 0.9.4 — Database safety and automated testing

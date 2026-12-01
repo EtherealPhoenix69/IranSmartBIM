@@ -4,7 +4,11 @@
 
 The original modular platform skeleton remains under `src/`. A separate, browsable desktop application is maintained under [`office/`](office/).
 
-## Office Professional v0.9.4
+## Office Professional v0.9.5
+
+[Contract finance documentation](office/docs/finance_v095.md). The latest source is in `office/`. The v0.9.4 ZIP and historical validation notes below remain snapshots of that release.
+
+### Previous release v0.9.4
 
 The Python/PySide6 + SQLite desktop app supports multi-project contracts, the 1404 Abniyeh pricebook, takeoff/estimates, coefficients, statements, payment tracking and Excel/PDF reports.
 

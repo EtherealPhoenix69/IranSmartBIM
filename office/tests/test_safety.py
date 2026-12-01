@@ -48,14 +48,14 @@ def test_pre_migration_backup_created_only_once(tmp_path):
         raw.execute("INSERT INTO legacy_data VALUES('preserve')")
     first=connect(db_path)
     first.close()
-    backups=list(tmp_path.glob('legacy.pre-v94-*.db'))
+    backups=list(tmp_path.glob(f'legacy.pre-v{SCHEMA_VERSION}-*.db'))
     assert len(backups)==1
     validate_backup(backups[0])
     with sqlite3.connect(backups[0]) as raw:
         assert raw.execute('SELECT value FROM legacy_data').fetchone()[0]=='preserve'
     second=connect(db_path)
     second.close()
-    assert len(list(tmp_path.glob('legacy.pre-v94-*.db')))==1
+    assert len(list(tmp_path.glob(f'legacy.pre-v{SCHEMA_VERSION}-*.db')))==1
 
 
 def test_approved_statement_cannot_be_regenerated(tmp_path):
