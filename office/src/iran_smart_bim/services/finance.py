@@ -70,6 +70,32 @@ def snapshot(con, sid, project_id, as_of, adjustment_source, scope="interim"):
         work=excluded.work,adjustment=excluded.adjustment,deductions=excluded.deductions,net=excluded.net,details_json=excluded.details_json""",
         (sid,day,adjustment_source,str(work),str(adjustment),str(total),str(gross-total),json.dumps(details,ensure_ascii=False)))
 
+def adopt_legacy_statement(con, project_id, sid, as_of, actor, evidence, historical_deductions):
+    """Attach verified historical financial data, without regenerating archived quantities.
+
+    Historical deductions must come from the original certified documents; no
+    current deduction rules or default rates are retroactively imposed.
+    """
+    day=date.fromisoformat(as_of).isoformat()
+    if not actor.strip() or not evidence.strip(): raise ValueError("Actor and historical document reference required")
+    deductions=money(historical_deductions)
+    with con:
+        con.execute("BEGIN IMMEDIATE")
+        row=con.execute("SELECT status FROM statements WHERE id=? AND project_id=?",(sid,project_id)).fetchone()
+        if row is None: raise ValueError("Unknown statement")
+        if con.execute("SELECT 1 FROM statement_finance WHERE statement_id=?",(sid,)).fetchone():
+            raise ValueError("Financial snapshot already exists")
+        sums=con.execute("""SELECT COALESCE(SUM(amount_current),0),COALESCE(SUM(adjustment_amount),0),
+            COALESCE(SUM(final_amount),0),COUNT(*) FROM statement_lines WHERE statement_id=?""",(sid,)).fetchone()
+        work,adjustment,gross=map(money,sums[:3])
+        if sums[3]==0 or abs(work+adjustment-gross)>1:
+            raise ValueError("Historical line totals do not reconcile; review source records before adoption")
+        gross=work+adjustment
+        if not 0<=deductions<=gross: raise ValueError("Historical deductions exceed gross or are negative")
+        details=json.dumps([{"legacy_document":evidence.strip(),"actor":actor.strip(),"amount":str(deductions)}],ensure_ascii=False)
+        con.execute("INSERT INTO statement_finance VALUES(?,?,?,?,?,?,?,?)",(sid,day,evidence.strip(),str(work),str(adjustment),str(deductions),str(gross-deductions),details))
+        con.execute("INSERT INTO statement_audit(statement_id,old_status,new_status,actor) VALUES(?,?,?,?)",(sid,row["status"],row["status"],actor.strip()))
+
 def expire_rule(con, project_id, rule_id, effective_until):
     """Expire a rule for future snapshots; already-issued snapshots never change."""
     day = date.fromisoformat(effective_until).isoformat()
