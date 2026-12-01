@@ -8,7 +8,9 @@ from pathlib import Path
 
 from .services.backups import create_backup, verify_integrity
 
-SCHEMA_VERSION = 94
+from .services.finance import SCHEMA as FINANCE_SCHEMA
+
+SCHEMA_VERSION = 95
 
 SCHEMA = r'''
 PRAGMA foreign_keys=ON;
@@ -217,7 +219,7 @@ def connect(path='data/iransmartbim.db'):
     con.row_factory = sqlite3.Row
     con.execute('PRAGMA foreign_keys=ON')
     con.execute('PRAGMA busy_timeout=5000')
-    con.executescript(SCHEMA)
+    con.executescript(SCHEMA + FINANCE_SCHEMA)
     _migrate_price_items(con)
     _ensure_columns(con, 'projects', PROJECT_COLUMNS)
     _migrate_project_payments(con)

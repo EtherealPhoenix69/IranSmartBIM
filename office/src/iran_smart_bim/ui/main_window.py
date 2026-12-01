@@ -15,11 +15,14 @@ from ..calculation import calculate_line
 from ..services.pricebook import search_items, price_lists, chapters, get_item, update_analysis
 from ..services.importers import import_price_csv
 from ..services.statements import create_statement, statement_rows
+from ..services.finance import add_rule, transition, summary
+from datetime import date
+from PySide6.QtWidgets import QInputDialog
 from ..services.excel_report import build_estimate_xlsx
 from ..services.reporting import pdf_report
 
 APP_NAME = "IranSmartBIM"
-APP_VERSION = "0.9.4"
+APP_VERSION = "0.9.5"
 ROOT = Path(__file__).resolve().parents[3]
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 if IS_FROZEN:
@@ -256,9 +259,22 @@ class MainWindow(QMainWindow):
         gen=QPushButton("صدور صورت‌وضعیت"); gen.setProperty("class","Primary"); gen.clicked.connect(self.make_statement)
         for w in [QLabel("شماره"),self.sno,QLabel("دوره"),self.period,QLabel("نرخ تعدیل"),self.adj,gen]: f.addWidget(w)
         lay.addWidget(c)
+        meta=QHBoxLayout(); self.adjustment_source=QLineEdit(); self.adjustment_source.setPlaceholderText('منبع تعدیل (شماره بخشنامه/پیمان)'); self.as_of=QLineEdit(date.today().isoformat()); self.statement_scope=QComboBox(); self.statement_scope.addItems(['interim','final']); meta.addWidget(self.adjustment_source); meta.addWidget(QLabel('تاریخ میلادی ISO')); meta.addWidget(self.as_of); meta.addWidget(self.statement_scope); lay.addLayout(meta)
         self.st=QTableWidget(0,9); self.st.setHorizontalHeaderLabels(["کد","شرح","جاری","قبلی","تا تاریخ","قیمت واحد","مبلغ جاری با ضرایب","تعدیل","نهایی"]); self.st.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch); lay.addWidget(self.st,1)
         self.sttotal=QLabel("جمع صورت‌وضعیت: 0 ریال"); lay.addWidget(self.sttotal)
-        self.statement_archive=QTableWidget(0,4); self.statement_archive.setMaximumHeight(180); self.statement_archive.setHorizontalHeaderLabels(["شماره","دوره","مبلغ نهایی (ریال)","تاریخ ثبت"]); self.statement_archive.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch); self.statement_archive.setSelectionBehavior(QAbstractItemView.SelectRows); self.statement_archive.itemSelectionChanged.connect(self.show_archived_statement); lay.addWidget(QLabel("آرشیو صورت‌وضعیت‌های پروژه")); lay.addWidget(self.statement_archive)
+        self.statement_archive=QTableWidget(0,5); self.statement_archive.setMaximumHeight(180); self.statement_archive.setHorizontalHeaderLabels(["شماره","دوره","مبلغ نهایی (ریال)","تاریخ ثبت","وضعیت"]); self.statement_archive.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch); self.statement_archive.setSelectionBehavior(QAbstractItemView.SelectRows); self.statement_archive.itemSelectionChanged.connect(self.show_archived_statement); lay.addWidget(QLabel("آرشیو صورت‌وضعیت‌های پروژه")); lay.addWidget(self.statement_archive)
+        actions=QHBoxLayout()
+        for label,target in [('بررسی','reviewed'),('بازگشت به پیش‌نویس','draft'),('تأیید نهایی','approved')]:
+            button=QPushButton(label); button.clicked.connect(lambda checked=False,t=target:self.change_statement_status(t)); actions.addWidget(button)
+        lay.addLayout(actions)
+    def change_statement_status(self,target):
+        sid,rows=self.current_statement_rows()
+        if not sid: return
+        actor,ok=QInputDialog.getText(self,'ثبت تغییر وضعیت','نام مسئول')
+        if not ok: return
+        try:
+            transition(self.con,self.project_id,sid,target,actor); self.refresh_statements(); self.refresh_finance(); self.apply_project_summary()
+        except Exception as exc: QMessageBox.warning(self,'خطا',str(exc))
     def build_finance(self,lay):
         self.section_header(lay,"وضعیت مالی پروژه","ثبت دریافت‌ها و پرداخت‌های ثبت‌شده؛ تفکیک‌شده بر اساس پروژه فعال")
         c=Card(); f=QFormLayout(c)
@@ -267,6 +283,8 @@ class MainWindow(QMainWindow):
         add=QPushButton("ثبت پرداخت"); add.setProperty("class","Primary"); add.clicked.connect(self.add_payment)
         for label,widget in [("تاریخ پرداخت",self.pay_date),("شرح",self.pay_desc),("شماره مرجع",self.pay_ref),("مبلغ (ریال)",self.pay_amount)]: f.addRow(label,widget)
         f.addRow(add); lay.addWidget(c)
+        rule=QPushButton('تعریف کسور قراردادی'); rule.clicked.connect(self.add_deduction_rule); lay.addWidget(rule)
+        self.certified_summary=QLabel(); self.certified_summary.setWordWrap(True); lay.addWidget(self.certified_summary)
         self.finance_table=QTableWidget(0,5); self.finance_table.setHorizontalHeaderLabels(["تاریخ","شرح","شماره مرجع","مبلغ (ریال)","شناسه"]); self.finance_table.setSelectionBehavior(QAbstractItemView.SelectRows); self.finance_table.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch); lay.addWidget(self.finance_table,1)
         row=QHBoxLayout(); remove=QPushButton("حذف پرداخت انتخاب‌شده"); remove.setProperty("class","Secondary"); remove.clicked.connect(self.remove_payment); row.addWidget(remove); row.addStretch()
         self.finance_total=QLabel("مجموع پرداخت‌ها: 0 ریال"); row.addWidget(self.finance_total); lay.addLayout(row)
@@ -546,7 +564,7 @@ class MainWindow(QMainWindow):
             return QMessageBox.warning(self,'صورت‌وضعیت','حداقل مقدار جاری یک ردیف باید بیشتر از صفر باشد.')
         try:
             sid,total=create_statement(self.con,self.project_id,self.sno.value(),self.period.text(),self.adj.value()/100.0,
-                                       coefficients=self.get_coefficients(),current_quantities=quantities)
+                                       coefficients=self.get_coefficients(),current_quantities=quantities, adjustment_source=self.adjustment_source.text(),as_of=self.as_of.text(),scope=self.statement_scope.currentText())
             rows=statement_rows(self.con,sid); self.render_statement(rows,total); self.refresh_statements(); self.apply_project_summary()
             created_no=self.sno.value()
             next_no=int(self.con.execute('SELECT COALESCE(MAX(statement_no),0)+1 FROM statements WHERE project_id=?',(self.project_id,)).fetchone()[0])
@@ -564,12 +582,12 @@ class MainWindow(QMainWindow):
         if not hasattr(self,'st') or not hasattr(self,'statement_archive'): return
         self.statement_archive.blockSignals(True); self.statement_archive.setRowCount(0)
         if self.project_id:
-            rows=self.con.execute('''SELECT s.id,s.statement_no,s.period,s.created_at,COALESCE(SUM(sl.final_amount),0) total
+            rows=self.con.execute('''SELECT s.id,s.statement_no,s.period,s.created_at,s.status,COALESCE(SUM(sl.final_amount),0) total
                 FROM statements s LEFT JOIN statement_lines sl ON sl.statement_id=s.id
                 WHERE s.project_id=? GROUP BY s.id ORDER BY s.statement_no DESC''',(self.project_id,)).fetchall()
             for row in rows:
                 i=self.statement_archive.rowCount(); self.statement_archive.insertRow(i)
-                for col,value in enumerate([row['statement_no'],row['period'],f"{float(row['total']):,.0f}",row['created_at']]):
+                for col,value in enumerate([row['statement_no'],row['period'],f"{float(row['total']):,.0f}",row['created_at'],row['status']]):
                     cell=QTableWidgetItem(str(value))
                     if col==0: cell.setData(Qt.UserRole,int(row['id']))
                     self.statement_archive.setItem(i,col,cell)
@@ -589,6 +607,8 @@ class MainWindow(QMainWindow):
         if sid is None: return
         rows=statement_rows(self.con,int(sid)); total=sum(float(x['final_amount'] or 0) for x in rows)
         self.render_statement(rows,total)
+        f=self.con.execute('SELECT * FROM statement_finance WHERE statement_id=?',(sid,)).fetchone()
+        if f: self.sttotal.setText(f"کارکرد: {f['work']} | تعدیل: {f['adjustment']} | کسور: {f['deductions']} | خالص: {f['net']} ریال")
     def report_rows(self):
         out=[]
         if not self.project_id: return out
@@ -633,7 +653,7 @@ class MainWindow(QMainWindow):
                 'coefficient_amount':row['coefficient_amount_current'],'escalation':row['adjustment_amount'],
                 'other_direct':row['other_direct_amount_current']})
         total=sum(float(row['final']) for row in data)
-        if kind=='xlsx': build_estimate_xlsx(path,self.pname.text(),data,total,self.get_coefficients(),statement='صورت‌وضعیت')
+        if kind=='xlsx': build_estimate_xlsx(path,self.pname.text(),data,total,self.get_coefficients(),statement='صورت‌وضعیت',finance=summary(self.con,self.project_id))
         else: pdf_report(path,self.pname.text(),data,total,statement='صورت‌وضعیت')
         QMessageBox.information(self,'گزارش','فایل صورت‌وضعیت ایجاد شد.')
     def apply_project_summary(self):
@@ -663,6 +683,16 @@ class MainWindow(QMainWindow):
         for label,value in zip(self.metrics,values): label.setText(value)
         if hasattr(self,'progress_fin'): self.progress_fin.setValue(int(min(100,max(0,progress))))
         if hasattr(self,'dashboard_hint'): self.dashboard_hint.setText(f"پروژه فعال: {project['name']} | کارکرد ثبت‌شده: {earned:,.0f} ریال | پرداخت: {paid:,.0f} ریال")
+    def add_deduction_rule(self):
+        if not self.project_id: return QMessageBox.warning(self,'کسورات','ابتدا پروژه را انتخاب کنید')
+        dialog=QDialog(self); dialog.setWindowTitle('کسورات قراردادی'); f=QFormLayout(dialog)
+        name=QLineEdit(); rate=QDoubleSpinBox(); rate.setRange(0,100); rate.setDecimals(4); basis=QComboBox(); basis.addItems(['work','gross','adjustment']); rounding=QComboBox(); rounding.addItems(['half_up','down']); scope=QComboBox(); scope.addItems(['all','interim','final']); start=QLineEdit(date.today().isoformat()); end=QLineEdit(); source=QLineEdit()
+        for label,w in [('عنوان',name),('درصد',rate),('مبنا',basis),('گرد کردن',rounding),('دامنه',scope),('شروع میلادی YYYY-MM-DD',start),('پایان اختیاری',end),('منبع قرارداد',source)]: f.addRow(label,w)
+        buttons=QDialogButtonBox(QDialogButtonBox.Save|QDialogButtonBox.Cancel); buttons.accepted.connect(dialog.accept); buttons.rejected.connect(dialog.reject); f.addRow(buttons)
+        if dialog.exec()!=QDialog.Accepted: return
+        try:
+            add_rule(self.con,self.project_id,name.text(),rate.value(),basis.currentText(),rounding.currentText(),scope.currentText(),start.text(),end.text() or None,source.text()); QMessageBox.information(self,'کسورات','قاعده برای صورت‌وضعیت‌های جدید ثبت شد')
+        except Exception as exc: QMessageBox.warning(self,'خطا',str(exc))
     def add_payment(self):
         if not self.project_id: return QMessageBox.warning(self,'وضعیت مالی','ابتدا یک پروژه فعال انتخاب کنید.')
         if self.pay_amount.value()<=0: return QMessageBox.warning(self,'وضعیت مالی','مبلغ پرداخت باید بیشتر از صفر باشد.')
@@ -685,6 +715,8 @@ class MainWindow(QMainWindow):
                 if col==4: item.setData(Qt.UserRole,int(row['id']))
                 self.finance_table.setItem(i,col,item)
         self.finance_total.setText(f'مجموع پرداخت‌ها: {total:,.0f} ریال')
+        s=summary(self.con,self.project_id)
+        self.certified_summary.setText(f"کارکرد تأییدشده: {s['work']:,} | تعدیل: {s['adjustment']:,} | کسور: {s['deductions']:,} | خالص تأیید: {s['approved']:,} | پرداخت: {s['paid']:,} | مانده: {s['outstanding']:,} ریال | سوابق قدیمی بدون Snapshot: {s['legacy_approved_without_snapshot']}")
 
     def remove_payment(self):
         row=self.finance_table.currentRow()

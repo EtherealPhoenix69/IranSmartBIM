@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import date
+from .finance import snapshot
 
 from ..calculation import calculate_statement_line
 
@@ -28,6 +30,9 @@ def create_statement(
     description='',
     coefficients=None,
     current_quantities=None,
+    adjustment_source='',
+    as_of=None,
+    scope='interim',
 ):
     """Create or regenerate a draft statement.
 
@@ -79,7 +84,12 @@ def create_statement(
     if not math.isfinite(adjustment_factor):
         raise ValueError('adjustment_factor must be finite')
 
+    if adjustment_factor and not str(adjustment_source).strip():
+        raise ValueError('Adjustment source is required for a nonzero factor')
+    if adjustment_factor < -1:
+        raise ValueError('Adjustment factor cannot be below -100%')
     with con:
+        con.execute('BEGIN IMMEDIATE')
         con.execute('''
             INSERT INTO statements(project_id,statement_no,period,status,description,adjustment_factor,coefficients_snapshot_json)
             VALUES(?,?,?,?,?,?,?)
@@ -112,6 +122,7 @@ def create_statement(
                 ).fetchone()
                 if prior:
                     previous_qty = float(prior['quantity_to_date'] or 0)
+            previous_amount = float(prior['amount_to_date'] or 0) if previous_id is not None and prior else 0.0
 
             # Backward compatible default: when no period quantities are given,
             # the remaining balance is treated as completed in this period.
@@ -135,6 +146,8 @@ def create_statement(
                 adjustment_factor=adjustment_factor,
                 total_contract_qty=contract_qty,
             )
+            result['amount_previous'] = previous_amount
+            result['amount_to_date'] = previous_amount + result['priced_amount_current']
             total += result['final_amount']
             con.execute('''
                 INSERT INTO statement_lines(
@@ -156,6 +169,7 @@ def create_statement(
                 result['other_direct_amount_current'], result['direct_amount_current'],
                 result['coefficient_amount_current'], result['priced_amount_current'], coefficient_json,
             ))
+        snapshot(con, statement_id, project_id, as_of or date.today().isoformat(), str(adjustment_source).strip(), scope)
     return statement_id, total
 
 

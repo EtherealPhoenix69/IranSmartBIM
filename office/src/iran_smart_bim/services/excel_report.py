@@ -1,5 +1,5 @@
 from pathlib import Path
-def build_estimate_xlsx(path,project_name,rows,total,coefficients=None,statement=None):
+def build_estimate_xlsx(path,project_name,rows,total,coefficients=None,statement=None,finance=None):
     import xlsxwriter
     Path(path).parent.mkdir(parents=True,exist_ok=True); wb=xlsxwriter.Workbook(str(path)); ws=wb.add_worksheet('گزارش')
     if hasattr(ws, 'right_to_left'): ws.right_to_left()
@@ -17,4 +17,8 @@ def build_estimate_xlsx(path,project_name,rows,total,coefficients=None,statement
         if hasattr(cw, 'right_to_left'): cw.right_to_left()
         cw.write_row(0,0,['نام','کد','نوع','مقدار','ترتیب'],hdr)
         for i,c in enumerate(coefficients,1): cw.write_row(i,0,[c.get('name'),c.get('code'),c.get('kind'),c.get('value'),c.get('sequence',10)])
+    if finance is not None:
+        fw=wb.add_worksheet('مالی پروژه'); fw.right_to_left()
+        for i,(label,value) in enumerate(finance.items()): fw.write(i,0,label); fw.write(i,1,float(value),money)
+        fw.set_column(0,0,40); fw.set_column(1,1,24)
     wb.close()
