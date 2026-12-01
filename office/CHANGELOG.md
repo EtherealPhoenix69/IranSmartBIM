@@ -1,3 +1,7 @@
+# Office v0.9.7
+
+- Audited DXF/PDF vector and optional IFC explicit-quantity preview/import.
+
 # Office v0.9.6
 
 - Project resource bank and unit-price recipes with explicit price application and immutable analysis snapshots.

@@ -4,7 +4,11 @@
 
 The original modular platform skeleton remains under `src/`. A separate, browsable desktop application is maintained under [`office/`](office/).
 
-## Office Professional v0.9.5
+## Office Professional v0.9.7
+
+[Resources](office/docs/resources_v096.md) | [Drawing quantity preview and limitations](office/docs/drawing_takeoff_v097.md)
+
+### Contract finance v0.9.5
 
 [Contract finance documentation](office/docs/finance_v095.md). The latest source is in `office/`. The v0.9.4 ZIP and historical validation notes below remain snapshots of that release.
 
