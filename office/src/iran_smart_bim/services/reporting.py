@@ -70,7 +70,7 @@ def pdf_report(path, project_name, rows, total, statement=None, finance=None):
     rows_per_page = max(1, int((page_h - 2 * margin - scaled_title - scaled_header - 24) / scaled_row))
     pages = [rows[i:i + rows_per_page] for i in range(0, len(rows), rows_per_page)] or [[]]
 
-    temp_images = []
+    from reportlab.lib.utils import ImageReader
     c = canvas.Canvas(str(output), pagesize=landscape(A4))
     for page_no, page_rows in enumerate(pages, 1):
         page_height_px = int((page_h - 2 * margin) / scale)
@@ -110,10 +110,7 @@ def pdf_report(path, project_name, rows, total, statement=None, finance=None):
         d.rectangle((0, y, width, y + row_h), fill="#D9E2F3")
         d.text((width * .79, y + row_h / 2), _rtl("جمع کل"), font=bold, fill="#17365D", anchor="mm")
         d.text((width * .93, y + row_h / 2), f"{float(total):,.0f} ریال", font=bold, fill="#17365D", anchor="mm")
-        image_path = output.with_name(f"{output.stem}_page_{page_no}.png")
-        page_img.save(image_path)
-        temp_images.append(image_path)
-        c.drawImage(str(image_path), (page_w - scaled_w) / 2, margin, width=scaled_w, height=page_img.height * scale, preserveAspectRatio=True)
+        c.drawImage(ImageReader(page_img), (page_w - scaled_w) / 2, margin, width=scaled_w, height=page_img.height * scale, preserveAspectRatio=True)
         c.showPage()
     if finance is not None:
         img = Image.new('RGB',(width,int((page_h-2*margin)/scale)),'white')
@@ -129,6 +126,4 @@ def pdf_report(path, project_name, rows, total, statement=None, finance=None):
         c.drawImage(ImageReader(img),(page_w-scaled_w)/2,margin,width=scaled_w,height=img.height*scale)
         c.showPage()
     c.save()
-    for image_path in temp_images:
-        image_path.unlink(missing_ok=True)
     return output

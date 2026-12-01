@@ -1,3 +1,8 @@
+# Office v0.9.9
+
+- Validated restore with pre-restore safety snapshot, future-schema protection and safe spreadsheet/PDF exports.
+- Packaged EXE smoke test and per-user Windows installer workflow.
+
 # Office v0.9.8
 
 - Frozen baseline budgets, planned value, actual expense ledger, earned value metrics and CSV dashboard.

@@ -1,7 +1,7 @@
 from pathlib import Path
 def build_estimate_xlsx(path,project_name,rows,total,coefficients=None,statement=None,finance=None):
     import xlsxwriter
-    Path(path).parent.mkdir(parents=True,exist_ok=True); wb=xlsxwriter.Workbook(str(path)); ws=wb.add_worksheet('گزارش')
+    Path(path).parent.mkdir(parents=True,exist_ok=True); wb=xlsxwriter.Workbook(str(path), {'strings_to_formulas':False,'strings_to_urls':False}); ws=wb.add_worksheet('گزارش')
     if hasattr(ws, 'right_to_left'): ws.right_to_left()
     title=wb.add_format({'bold':True,'font_size':16,'align':'center'}); hdr=wb.add_format({'bold':True,'font_color':'white','bg_color':'#17365D','border':1,'align':'center'}); num=wb.add_format({'num_format':'#,##0.000','border':1}); money=wb.add_format({'num_format':'#,##0','border':1}); tf=wb.add_format({'bold':True,'num_format':'#,##0','bg_color':'#D9E2F3','border':1})
     ws.merge_range('A1:M1',f'IranSmartBIM | {statement or "گزارش متره و برآورد"} | {project_name}',title); headers=['کد','شرح','فصل','واحد','مقدار','قیمت واحد','پایه','پرت','حمل','سایر مستقیم','ضرایب','تعدیل','نهایی']
