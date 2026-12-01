@@ -14,7 +14,9 @@ from .services.resources import SCHEMA as RESOURCE_SCHEMA
 
 from .services.drawing_takeoff import SCHEMA as DRAWING_SCHEMA
 
-SCHEMA_VERSION = 97
+from .services.cost_control import SCHEMA as COST_SCHEMA
+
+SCHEMA_VERSION = 98
 
 SCHEMA = r'''
 PRAGMA foreign_keys=ON;
@@ -223,7 +225,7 @@ def connect(path='data/iransmartbim.db'):
     con.row_factory = sqlite3.Row
     con.execute('PRAGMA foreign_keys=ON')
     con.execute('PRAGMA busy_timeout=5000')
-    con.executescript(SCHEMA + FINANCE_SCHEMA + RESOURCE_SCHEMA + DRAWING_SCHEMA)
+    con.executescript(SCHEMA + FINANCE_SCHEMA + RESOURCE_SCHEMA + DRAWING_SCHEMA + COST_SCHEMA)
     _migrate_price_items(con)
     _ensure_columns(con, 'projects', PROJECT_COLUMNS)
     _migrate_project_payments(con)

@@ -33,3 +33,17 @@ jobs:
         run: python -m compileall -q office/src office/tests && python -m py_compile office/pyinstaller.spec
       - name: Automated tests, including Qt offscreen smoke test
         run: python -m pytest -q office/tests
+
+  ifc-test:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: office/src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install IFC testing dependencies
+        run: python -m pip install pytest -r office/requirements-ifc.txt
+      - name: Test IFC quantity extraction (must not skip)
+        run: python -c "import ifcopenshell" && python -m pytest -q office/tests/test_drawing_takeoff.py -k ifc
