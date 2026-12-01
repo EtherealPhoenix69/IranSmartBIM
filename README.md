@@ -4,7 +4,11 @@
 
 The original modular platform skeleton remains under `src/`. A separate, browsable desktop application is maintained under [`office/`](office/).
 
-## Office Professional v0.9.8
+## Office Professional v0.9.9
+
+[Security, backup/restore and Windows installer](office/docs/security_v099.md)
+
+### Cost control v0.9.8
 
 [Cost-control dashboard and calculation definitions](office/docs/cost_control_v098.md)
 

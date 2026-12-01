@@ -16,7 +16,7 @@ from .services.drawing_takeoff import SCHEMA as DRAWING_SCHEMA
 
 from .services.cost_control import SCHEMA as COST_SCHEMA
 
-SCHEMA_VERSION = 98
+SCHEMA_VERSION = 99
 
 SCHEMA = r'''
 PRAGMA foreign_keys=ON;
@@ -216,6 +216,8 @@ def connect(path='data/iransmartbim.db'):
     if str(path) != ':memory:' and db_path.is_file() and db_path.stat().st_size > 0:
         with closing(sqlite3.connect(str(db_path))) as prior:
             existing_version = int(prior.execute('PRAGMA user_version').fetchone()[0])
+            if existing_version > SCHEMA_VERSION:
+                raise ValueError(f'Database schema {existing_version} is newer than supported schema {SCHEMA_VERSION}')
             if existing_version < SCHEMA_VERSION:
                 verify_integrity(prior)
                 stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
@@ -223,6 +225,7 @@ def connect(path='data/iransmartbim.db'):
                 create_backup(prior, destination, source_path=db_path)
     con = sqlite3.connect(str(db_path))
     con.row_factory = sqlite3.Row
+    con.execute('PRAGMA trusted_schema=OFF')
     con.execute('PRAGMA foreign_keys=ON')
     con.execute('PRAGMA busy_timeout=5000')
     con.executescript(SCHEMA + FINANCE_SCHEMA + RESOURCE_SCHEMA + DRAWING_SCHEMA + COST_SCHEMA)

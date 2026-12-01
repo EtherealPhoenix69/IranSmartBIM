@@ -11,6 +11,9 @@ from PySide6.QtWidgets import (
 )
 from ..db import connect
 from ..services.backups import create_backup
+from ..services.restore import restore_backup
+from datetime import datetime
+from PySide6.QtWidgets import QApplication
 from ..calculation import calculate_line
 from ..services.pricebook import search_items, price_lists, chapters, get_item, update_analysis
 from ..services.importers import import_price_csv
@@ -25,7 +28,7 @@ from ..services.excel_report import build_estimate_xlsx
 from ..services.reporting import pdf_report
 
 APP_NAME = "IranSmartBIM"
-APP_VERSION = "0.9.8"
+APP_VERSION = "0.9.9"
 ROOT = Path(__file__).resolve().parents[3]
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 if IS_FROZEN:
@@ -314,7 +317,7 @@ class MainWindow(QMainWindow):
         lay.addWidget(c); lay.addStretch()
     def build_settings(self,lay):
         self.section_header(lay,"تنظیمات","پشتیبان‌گیری و اطلاعات نسخه")
-        c=Card(); f=QVBoxLayout(c); f.addWidget(QLabel(f"{APP_NAME} {APP_VERSION}")); f.addWidget(QLabel(f"پایگاه داده: {DB_PATH}")); b=QPushButton("پشتیبان‌گیری از پایگاه داده"); b.setProperty("class","Secondary"); b.clicked.connect(self.backup_db); f.addWidget(b); lay.addWidget(c); lay.addStretch()
+        c=Card(); f=QVBoxLayout(c); f.addWidget(QLabel(f"{APP_NAME} {APP_VERSION}")); f.addWidget(QLabel(f"پایگاه داده: {DB_PATH}")); b=QPushButton("پشتیبان‌گیری از پایگاه داده"); b.setProperty("class","Secondary"); b.clicked.connect(self.backup_db); f.addWidget(b); restore=QPushButton('بازیابی پشتیبان و خروج از برنامه'); restore.clicked.connect(self.restore_db); f.addWidget(restore); lay.addWidget(c); lay.addStretch()
     def goto(self,key):
         names={"dashboard":("داشبورد","کنترل مدیریتی پروژه فعال"),"projects":("پروژه و متره","مدیریت پروژه، قرارداد و متره"),"pricebook":("فهرست‌بها","جستجو و انتخاب ردیف‌های فهرست‌بها"),"analysis":("آنالیز بها","کنترل ترکیب هزینه"),"coeff":("ضرایب پیمان","مدیریت ضرایب قرارداد"),"statement":("صورت‌وضعیت","صدور و آرشیو صورت‌وضعیت"),"finance":("وضعیت مالی","پرداخت‌ها و شاخص‌های مالی پروژه"),"reports":("گزارش‌ها","خروجی Excel و PDF"),"settings":("تنظیمات","پشتیبان‌گیری و اطلاعات سیستم")}
         self.page_title.setText(names[key][0]); self.page_sub.setText(names[key][1]); self.stack.setCurrentWidget(self.pages[key])
@@ -758,6 +761,17 @@ class MainWindow(QMainWindow):
         self.con.execute('DELETE FROM project_payments WHERE id=? AND project_id=?',(int(payment_id),self.project_id)); self.con.commit()
         self.refresh_finance(); self.apply_project_summary()
 
+    def restore_db(self):
+        path,_=QFileDialog.getOpenFileName(self,'انتخاب پشتیبان معتبر','','SQLite Database (*.db)')
+        if not path:return
+        if QMessageBox.question(self,'بازیابی','همه نمونه‌های دیگر برنامه را ببندید. دیتابیس فعال جایگزین می‌شود و یک نسخه ایمنی از اطلاعات فعلی ذخیره خواهد شد. ادامه می‌دهید؟')!=QMessageBox.Yes:return
+        safety=DB_PATH.with_name(f'{DB_PATH.stem}.before-restore-{datetime.now():%Y%m%d-%H%M%S-%f}.db')
+        try:
+            self.con.commit(); restore_backup(self.con,path,safety)
+        except Exception as exc:
+            QMessageBox.critical(self,'خطای بازیابی',f'{exc}\nنسخه ایمنی در صورت ایجاد: {safety}');return
+        QMessageBox.information(self,'بازیابی',f'اطلاعات بازیابی شد. برنامه را مجدداً باز کنید.\nنسخه ایمنی: {safety}')
+        self.con.close();QApplication.quit()
     def backup_db(self):
         p,_=QFileDialog.getSaveFileName(self,'پشتیبان‌گیری','','SQLite Database (*.db)')
         if not p:
