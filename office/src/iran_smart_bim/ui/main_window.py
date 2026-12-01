@@ -18,13 +18,14 @@ from ..services.statements import create_statement, statement_rows
 from ..services.finance import add_rule, expire_rule, transition, summary
 from .resource_dialog import ResourceDialog
 from .drawing_dialog import DrawingDialog
+from .cost_control_dialog import CostControlDialog
 from datetime import date
 from PySide6.QtWidgets import QInputDialog
 from ..services.excel_report import build_estimate_xlsx
 from ..services.reporting import pdf_report
 
 APP_NAME = "IranSmartBIM"
-APP_VERSION = "0.9.7"
+APP_VERSION = "0.9.8"
 ROOT = Path(__file__).resolve().parents[3]
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 if IS_FROZEN:
@@ -181,8 +182,12 @@ class MainWindow(QMainWindow):
         h=QHBoxLayout(); t=QVBoxLayout(); a=QLabel(title); a.setObjectName("PageTitle"); b=QLabel(sub); b.setObjectName("PageSub"); t.addWidget(a); t.addWidget(b); h.addLayout(t); h.addStretch(); layout.addLayout(h)
     def metric(self,title,value="0"):
         c=Card(); l=QVBoxLayout(c); lab=QLabel(title); lab.setObjectName("MetricCaption"); val=QLabel(value); val.setObjectName("Metric"); l.addWidget(lab); l.addWidget(val); return c,val
+    def open_cost_control(self):
+        if not self.project_id: return QMessageBox.warning(self,'کنترل هزینه','پروژه فعال را انتخاب کنید')
+        CostControlDialog(self,self.con,self.project_id,self.get_coefficients()).exec()
     def build_dashboard(self,lay):
         self.section_header(lay,"داشبورد مدیریتی","وضعیت لحظه‌ای پروژه فعال، قرارداد، برآورد و پرداخت‌ها")
+        controls=QPushButton("کنترل هزینه و ارزش کسب‌شده (EVM)"); controls.clicked.connect(self.open_cost_control); lay.addWidget(controls)
         grid=QGridLayout()
         items=[("مبلغ پیمان","0 ریال"),("برآورد فعلی","0 ریال"),("پرداخت‌شده","0 ریال"),("مانده پیمان","0 ریال"),("پیشرفت مالی","0%"),("ردیف‌های متره","0"),("صورت‌وضعیت‌ها","0"),("آخرین صورت‌وضعیت","0 ریال")]
         self.metrics=[]

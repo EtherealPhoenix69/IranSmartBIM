@@ -1,3 +1,7 @@
+# Office v0.9.8
+
+- Frozen baseline budgets, planned value, actual expense ledger, earned value metrics and CSV dashboard.
+
 # Office v0.9.7
 
 - Audited DXF/PDF vector and optional IFC explicit-quantity preview/import.

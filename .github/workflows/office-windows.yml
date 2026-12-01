@@ -40,6 +40,6 @@ jobs:
       - name: Publish CI build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: IranSmartBIM-Office-v0.9.4-Windows
+          name: IranSmartBIM-Office-Windows
           path: office/dist/IranSmartBIM.exe
           if-no-files-found: error
