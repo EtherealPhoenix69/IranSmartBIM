@@ -29,7 +29,7 @@ def create_backup(connection: sqlite3.Connection, destination: str | Path, *, so
     if target in main_paths:
         raise ValueError("Backup destination cannot overwrite the active database")
     target.parent.mkdir(parents=True, exist_ok=True)
-    handle, temporary = tempfile.mkstemp(prefix=".iransmartbim-backup-", suffix=".db", dir=str(target.parent))
+    handle, temporary = tempfile.mkstemp(prefix=".project-bim-management-system-backup-", suffix=".db", dir=str(target.parent))
     os.close(handle)
     try:
         with closing(sqlite3.connect(temporary)) as backup:

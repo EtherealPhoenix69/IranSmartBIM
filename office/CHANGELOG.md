@@ -1,4 +1,9 @@
-# Office v1.0.0-rc.1
+# Project BIM Management System — Changelog
+
+## Naming update (release candidate)
+
+- Adopted the full descriptive name for the current application, package and Windows build.
+- Preserved database compatibility, installer identity and archived migration fixtures.
 
 - Legacy financial adoption without repricing; direct migration integration test from v0.9.4.
 - Installer install/start/uninstall and user-data preservation gate.

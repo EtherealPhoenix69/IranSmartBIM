@@ -20,7 +20,7 @@ def restore_backup(con,source,safety_backup):
     required={"projects":{"id","name"},"takeoff_lines":{"id","project_id","item_code","quantity","unit_price"},
               "price_lists":{"id","year","discipline"},"statements":{"id","project_id","statement_no"},
               "statement_lines":{"id","statement_id","quantity_current"}}
-    with TemporaryDirectory(prefix="iransmartbim-restore-") as directory:
+    with TemporaryDirectory(prefix="project-bim-management-system-restore-") as directory:
         staged=Path(directory)/"candidate.db"
         with closing(sqlite3.connect(source.as_uri()+"?mode=ro",uri=True)) as raw:
             raw.execute("PRAGMA trusted_schema=OFF")
@@ -31,7 +31,7 @@ def restore_backup(con,source,safety_backup):
                 raise ValueError("Unexpected triggers or views in backup")
             for table,cols in required.items():
                 present={r[1] for r in raw.execute(f"PRAGMA table_info({table})")}
-                if not cols<=present: raise ValueError("Not a compatible IranSmartBIM database")
+                if not cols<=present: raise ValueError("Not a compatible Project BIM Management System database")
             with closing(sqlite3.connect(staged)) as candidate: raw.backup(candidate)
         with closing(connect(staged)) as prepared:
             verify_integrity(prepared)

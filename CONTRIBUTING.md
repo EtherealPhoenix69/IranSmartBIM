@@ -25,7 +25,7 @@ On Linux/macOS, activate with `source .venv/bin/activate`. Linux Qt may require 
 
 ## Contribution workflow
 
-1. Check [existing issues](../../issues) before opening a new one.
+1. Check [existing issues](https://github.com/EtherealPhoenix69/IranSmartBIM/issues) before opening a new one.
 2. Fork the repository, create a focused branch from `master`, and make a small, reviewable change.
 3. Add regression tests for changed calculations or data handling; include expected results and units.
 4. Run relevant tests and report the exact commands, environment, outcomes and skips.
