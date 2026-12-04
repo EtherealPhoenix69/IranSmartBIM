@@ -1,8 +1,8 @@
 import pytest
-from iran_smart_bim.db import connect
-from iran_smart_bim.services.cost_control import capture_baseline,add_plan,add_cost,metrics
-from iran_smart_bim.services.statements import create_statement
-from iran_smart_bim.services.finance import transition
+from project_bim_management_system.db import connect
+from project_bim_management_system.services.cost_control import capture_baseline,add_plan,add_cost,metrics
+from project_bim_management_system.services.statements import create_statement
+from project_bim_management_system.services.finance import transition
 
 def test_baseline_ev_actuals_and_cash_are_independent():
     c=connect(':memory:')

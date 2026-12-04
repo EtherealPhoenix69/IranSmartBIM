@@ -2,7 +2,10 @@ import sqlite3
 from pathlib import Path
 
 
-DB_PATH = Path("iran_smart_bim.db")
+DB_PATH = Path("project_bim_management_system.db")
+# Continue to use an existing database created by the original skeleton.
+if not DB_PATH.exists() and Path("iran_smart_bim.db").is_file():
+    DB_PATH = Path("iran_smart_bim.db")
 
 
 def get_connection():

@@ -12,7 +12,7 @@ class Dashboard(QWidget):
 
 
         title = QLabel(
-            "IranSmartBIM\nسامانه هوشمند طراحی ساختمان"
+            "Project BIM Management System\nسامانه هوشمند طراحی ساختمان"
         )
 
         title.setStyleSheet(

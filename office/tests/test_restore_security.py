@@ -1,10 +1,10 @@
 import sqlite3
 import zipfile
 import pytest
-from iran_smart_bim.db import connect,SCHEMA_VERSION
-from iran_smart_bim.services.restore import restore_backup
-from iran_smart_bim.services.excel_report import build_estimate_xlsx
-from iran_smart_bim.services.reporting import pdf_report
+from project_bim_management_system.db import connect,SCHEMA_VERSION
+from project_bim_management_system.services.restore import restore_backup
+from project_bim_management_system.services.excel_report import build_estimate_xlsx
+from project_bim_management_system.services.reporting import pdf_report
 
 def test_valid_restore_preserves_safety_backup(tmp_path):
     current=connect(tmp_path/'current.db'); backup=connect(tmp_path/'backup.db')

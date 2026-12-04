@@ -1,4 +1,4 @@
-# IranSmartBIM Office Professional 1.0.0-rc.1
+# Project BIM Management System 1.0.0-rc.1
 
 This candidate integrates the office workflow releases 0.9.5–0.9.9. The original modular BIM skeleton is separate under root src/. This is an office cost and contract application, not an automatically certified structural design or complete BIM authoring system.
 

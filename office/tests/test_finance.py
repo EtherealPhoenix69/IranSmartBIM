@@ -1,8 +1,8 @@
 from decimal import Decimal
 import pytest
-from iran_smart_bim.db import connect
-from iran_smart_bim.services.finance import add_rule, transition, summary
-from iran_smart_bim.services.statements import create_statement, statement_rows
+from project_bim_management_system.db import connect
+from project_bim_management_system.services.finance import add_rule, transition, summary
+from project_bim_management_system.services.statements import create_statement, statement_rows
 
 def setup():
     c=connect(':memory:')
@@ -66,9 +66,9 @@ def test_five_floor_regression_and_snapshots():
     assert abs(summary(c,1)['approved']-Decimal('101671876995.7'))<=Decimal('2')
 
 def test_rule_expiry_and_financial_exports(tmp_path):
-    from iran_smart_bim.services.finance import expire_rule
-    from iran_smart_bim.services.reporting import pdf_report
-    from iran_smart_bim.services.excel_report import build_estimate_xlsx
+    from project_bim_management_system.services.finance import expire_rule
+    from project_bim_management_system.services.reporting import pdf_report
+    from project_bim_management_system.services.excel_report import build_estimate_xlsx
     c=setup()
     add_rule(c,1,'fee',10,'gross','half_up','all','2026-01-01',None,'contract')
     sid,_=create_statement(c,1,1,'P1',current_quantities={1:5},as_of='2026-01-01')

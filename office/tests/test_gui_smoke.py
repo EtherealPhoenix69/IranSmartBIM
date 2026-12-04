@@ -8,7 +8,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 pytest.importorskip('PySide6')
 
 from PySide6.QtWidgets import QApplication
-from iran_smart_bim.ui import main_window
+from project_bim_management_system.ui import main_window
 
 
 def test_main_window_can_start_with_fresh_database(tmp_path, monkeypatch):
@@ -17,7 +17,7 @@ def test_main_window_can_start_with_fresh_database(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     window = main_window.MainWindow()
     try:
-        assert window.windowTitle().startswith('IranSmartBIM')
+        assert window.windowTitle().startswith('Project BIM Management System')
         assert window.con.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         assert window.con.execute('SELECT COUNT(*) FROM projects').fetchone()[0] == 0
     finally:

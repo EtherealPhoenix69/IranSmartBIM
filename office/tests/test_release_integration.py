@@ -2,11 +2,11 @@
 from pathlib import Path, PurePosixPath
 import os, subprocess, sys, zipfile
 import pytest
-from iran_smart_bim.db import connect,SCHEMA_VERSION
-from iran_smart_bim.services.finance import adopt_legacy_statement,transition,summary
-from iran_smart_bim.services.statements import create_statement,statement_rows
-from iran_smart_bim.services.backups import create_backup,validate_backup
-from iran_smart_bim.services.cost_control import capture_baseline,add_plan,add_cost,metrics
+from project_bim_management_system.db import connect,SCHEMA_VERSION
+from project_bim_management_system.services.finance import adopt_legacy_statement,transition,summary
+from project_bim_management_system.services.statements import create_statement,statement_rows
+from project_bim_management_system.services.backups import create_backup,validate_backup
+from project_bim_management_system.services.cost_control import capture_baseline,add_plan,add_cost,metrics
 
 def test_actual_v094_migration_and_legacy_adoption(tmp_path):
     archive=Path(__file__).resolve().parents[2]/'releases'/'v0.9.4'/'IranSmartBIM_Office_Professional_v0.9.4.zip'

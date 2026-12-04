@@ -1,4 +1,4 @@
-# Contributing to IranSmartBIM
+# Contributing to Project BIM Management System
 
 Thank you for helping improve this MIT-licensed engineering software. The active construction-office application is in `office/`; the original BIM skeleton is in `src/`. Read the [release candidate scope and limitations](office/docs/release_candidate.md) before proposing changes.
 

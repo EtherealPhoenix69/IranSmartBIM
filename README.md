@@ -1,10 +1,12 @@
-# IranSmartBIM
+# Project BIM Management System
 
 > Modular BIM and construction-office engineering platform focused on Iranian workflows.
 
+Formerly named IranSmartBIM. See [renaming and database compatibility](office/docs/project_rename.md).
+
 The original modular platform skeleton remains under `src/`. A separate, browsable desktop application is maintained under [`office/`](office/).
 
-## Office Professional v1.0.0-rc.1
+## Desktop application v1.0.0-rc.1
 
 [Release candidate, verification gates and limitations](office/docs/release_candidate.md)
 
@@ -41,10 +43,10 @@ The Python/PySide6 + SQLite desktop app supports multi-project contracts, the 14
 cd office
 python -m pip install -r requirements.txt
 # Set PYTHONPATH=src on Windows; use the following on macOS/Linux:
-PYTHONPATH=src python -m iran_smart_bim.app
+PYTHONPATH=src python -m project_bim_management_system.app
 ```
 
-On Windows PowerShell, run `$env:PYTHONPATH = "src"` before `python -m iran_smart_bim.app`.
+On Windows PowerShell, run `$env:PYTHONPATH = "src"` before `python -m project_bim_management_system.app`.
 
 ### Quality assurance
 

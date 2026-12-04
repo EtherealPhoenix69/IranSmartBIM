@@ -13,7 +13,7 @@ a = Analysis(
     datas=[
         (str(ROOT / "data" / "price_items_abniyeh_1404.csv"), "data"),
         (str(ROOT / "data" / "pricebook_1404_manifest.json"), "data"),
-        (str(ROOT / "assets" / "IranSmartBIM.ico"), "assets"),
+        (str(ROOT / "assets" / "ProjectBIMManagementSystem.ico"), "assets"),
     ],
     hiddenimports=hidden,
     hookspath=[],
@@ -25,11 +25,11 @@ a = Analysis(
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz, a.scripts, a.binaries, a.datas, [],
-    name="IranSmartBIM",
+    name="ProjectBIMManagementSystem",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
     console=False,
-    icon=str(ROOT / "assets" / "IranSmartBIM.ico"),
+    icon=str(ROOT / "assets" / "ProjectBIMManagementSystem.ico"),
 )

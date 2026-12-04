@@ -3,14 +3,14 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "IranSmartBIM"
+name = "project-bim-management-system"
 version = "0.1.0"
-description = "AI BIM Platform for Iranian Building Design"
+description = "Project BIM Management System — construction management and engineering platform"
 readme = "README.md"
 requires-python = ">=3.13"
 
 authors = [
-  {name = "IranSmartBIM Team"}
+  {name = "Project BIM Management System Team"}
 ]
 
 dependencies = [
