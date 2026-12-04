@@ -1,8 +1,8 @@
 """Regression coverage for drawing imports and audit integrity."""
 import pytest
 
-from iran_smart_bim.db import connect
-from iran_smart_bim.services.drawing_takeoff import (
+from project_bim_management_system.db import connect
+from project_bim_management_system.services.drawing_takeoff import (
     Measurement,
     apply_measurement,
     poly_measurements,

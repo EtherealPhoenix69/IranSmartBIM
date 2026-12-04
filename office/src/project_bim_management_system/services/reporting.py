@@ -76,7 +76,7 @@ def pdf_report(path, project_name, rows, total, statement=None, finance=None):
         page_height_px = int((page_h - 2 * margin) / scale)
         page_img = Image.new("RGB", (width, page_height_px), "white")
         d = ImageDraw.Draw(page_img)
-        title = _rtl(f"IranSmartBIM | {statement or 'گزارش متره و برآورد'} | {project_name}")
+        title = _rtl(f"Project BIM Management System | {statement or 'گزارش متره و برآورد'} | {project_name}")
         d.text((width // 2, 12), title, font=bold, fill="#17365D", anchor="mm")
         d.text((width - 12, 38), _rtl(f"صفحه {page_no} از {len(pages)}"), font=regular, fill="#60758A", anchor="ra")
         y = title_h

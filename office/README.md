@@ -1,4 +1,4 @@
-# IranSmartBIM Office Professional — v0.9.4
+# Project BIM Management System — v1.0.0-rc.1
 
 نرم‌افزار دسکتاپ فارسی برای کارهای دفتر فنی پیمانکاری: مدیریت پروژه و قرارداد، فهرست‌بها، متره و برآورد، ضرایب، صورت‌وضعیت دوره‌ای، کنترل پرداخت و گزارش Excel/PDF.
 
@@ -33,7 +33,7 @@ python -m venv .venv
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 $env:PYTHONPATH = "src"
-python -m iran_smart_bim.app
+python -m project_bim_management_system.app
 ```
 
 ## ساخت EXE بدون پنجره CMD
@@ -46,7 +46,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 پس از Build موفق:
 
 ```text
-dist\IranSmartBIM.exe
+dist\ProjectBIMManagementSystem.exe
 ```
 
 برای ساخت میانبر دسکتاپ:
@@ -55,12 +55,13 @@ dist\IranSmartBIM.exe
 .\create_desktop_shortcut.ps1
 ```
 
-خود EXE به‌صورت `console=False` ساخته می‌شود. اجرای EXE نیازی به بازکردن PowerShell یا CMD ندارد. در این محیط، Build واقعی Windows اجرا نشده است؛ فایل Build در GitHub Actions روی Windows runner قرار دارد.
+خود EXE به‌صورت `console=False` ساخته می‌شود. اجرای EXE نیازی به بازکردن PowerShell یا CMD ندارد. اعتبارسنجی هر تغییر نام در GitHub Actions روی Windows runner انجام می‌شود.
 
 ## دیتابیس و نگهداری اطلاعات
 
-- در اجرای سورس: `data/iransmartbim.db`
-- در اجرای EXE: `%LOCALAPPDATA%\IranSmartBIM\iransmartbim.db`
+- در اجرای سورس جدید: `data/project_bim_management_system.db`
+- در اجرای EXE جدید: `%LOCALAPPDATA%\Project BIM Management System\project_bim_management_system.db`
+- دیتابیس قدیمی در صورت نبود دیتابیس جدید، در همان مسیر قبلی باز می‌شود. [راهنمای تغییر نام](docs/project_rename.md).
 - مهاجرت‌های دیتابیس هنگام اتصال اجرا می‌شوند و غیرمخرب طراحی شده‌اند.
 - قبل از نصب نسخه جدید روی پروژه واقعی، از صفحه تنظیمات یک نسخه پشتیبان تهیه کنید.
 
@@ -88,7 +89,7 @@ $env:PYTHONPATH = "src"
 python -m pytest -q
 ```
 
-CI در `.github/workflows/tests.yml` تست هسته را اجرا می‌کند؛ Build ویندوز در `.github/workflows/build-windows.yml` با tagهای `v*` یا اجرای دستی قابل شروع است.
+CI در `.github/workflows/office-ci.yml` و ساخت ویندوز در `.github/workflows/office-windows.yml` انجام می‌شود.
 
 ## تغییرات نسخه 0.9.4
 

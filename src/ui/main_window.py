@@ -16,7 +16,7 @@ class MainWindow(QMainWindow):
         super().__init__()
 
         self.setWindowTitle(
-            "IranSmartBIM - نسخه 0.2"
+            "Project BIM Management System - نسخه 0.2"
         )
 
         self.resize(

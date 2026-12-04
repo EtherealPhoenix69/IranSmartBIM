@@ -1,7 +1,7 @@
 import pytest
-from iran_smart_bim.db import connect
-from iran_smart_bim.services.resources import save_resource,set_recipe_line,calculate_recipe,apply_recipe
-from iran_smart_bim.services.statements import create_statement,statement_rows
+from project_bim_management_system.db import connect
+from project_bim_management_system.services.resources import save_resource,set_recipe_line,calculate_recipe,apply_recipe
+from project_bim_management_system.services.statements import create_statement,statement_rows
 
 def test_recipe_and_price_snapshot():
     c=connect(':memory:')

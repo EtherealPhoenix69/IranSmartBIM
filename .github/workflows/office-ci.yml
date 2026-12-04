@@ -1,4 +1,4 @@
-name: Office Professional CI
+name: Project BIM Management System CI
 on:
   push:
     branches: [master, office-v0.9.4, 'office-*']

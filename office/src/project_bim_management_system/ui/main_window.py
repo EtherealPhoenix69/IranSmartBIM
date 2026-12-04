@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QFormLayout, QDialog, QDialogButtonBox, QPlainTextEdit, QSizePolicy, QTabWidget, QProgressBar
 )
 from ..db import connect
+from ..identity import resolve_storage
 from ..services.backups import create_backup
 from ..services.restore import restore_backup
 from datetime import datetime
@@ -27,24 +28,23 @@ from PySide6.QtWidgets import QInputDialog
 from ..services.excel_report import build_estimate_xlsx
 from ..services.reporting import pdf_report
 
-APP_NAME = "IranSmartBIM"
+APP_NAME = "Project BIM Management System"
 APP_VERSION = "1.0.0-rc.1"
 ROOT = Path(__file__).resolve().parents[3]
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 if IS_FROZEN:
-    DATA_ROOT = Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "IranSmartBIM"
+    DATA_ROOT, DB_PATH = resolve_storage(Path(os.getenv("LOCALAPPDATA", str(Path.home()))), frozen=True)
     BUNDLE_ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
 else:
-    DATA_ROOT = ROOT / "data"
+    DATA_ROOT, DB_PATH = resolve_storage(ROOT / "data", frozen=False)
     BUNDLE_ROOT = ROOT
 DATA_ROOT.mkdir(parents=True, exist_ok=True)
-DB_PATH = DATA_ROOT / "iransmartbim.db"
 BUNDLED_PRICEBOOK = BUNDLE_ROOT / "data" / "price_items_abniyeh_1404.csv"
 
 QSS = r'''
 QMainWindow, QWidget { background:#f4f7fb; color:#19324d; font-family:"Segoe UI"; }
 #Sidebar { background:#0b1f33; border:0; }
-#Brand { color:white; font-size:19px; font-weight:700; padding:12px 8px 2px; }
+#Brand { color:white; font-size:16px; font-weight:700; padding:12px 8px 2px; }
 #BrandSub { color:#9fc3df; font-size:10px; padding:0 8px 15px; }
 .NavButton { text-align:right; color:#dce9f6; background:transparent; border:0; padding:12px 14px; border-radius:10px; font-size:13px; }
 .NavButton:hover { background:#163754; }
@@ -155,7 +155,7 @@ class MainWindow(QMainWindow):
     def build_ui(self):
         root=QWidget(); self.setCentralWidget(root); outer=QHBoxLayout(root); outer.setContentsMargins(0,0,0,0); outer.setSpacing(0)
         self.sidebar=QFrame(); self.sidebar.setObjectName("Sidebar"); self.sidebar.setFixedWidth(230); sb=QVBoxLayout(self.sidebar); sb.setContentsMargins(14,18,14,14)
-        brand=QLabel("IranSmartBIM"); brand.setObjectName("Brand"); sb.addWidget(brand)
+        brand=QLabel(APP_NAME); brand.setWordWrap(True); brand.setObjectName("Brand"); sb.addWidget(brand)
         sub=QLabel("Plan · Measure · Estimate · Build"); sub.setObjectName("BrandSub"); sb.addWidget(sub)
         for key,text,icon in [("dashboard","داشبورد","⌂"),("projects","پروژه و متره","▦"),("pricebook","فهرست‌بها","▤"),("analysis","آنالیز بها","◔"),("coeff","ضرایب پیمان","◫"),("statement","صورت‌وضعیت","▤"),("finance","وضعیت مالی","₿"),("reports","گزارش‌ها","□"),("settings","تنظیمات","⚙")]:
             b=QPushButton(f"{icon}   {text}"); b.setProperty("class","NavButton"); b.setProperty("active",False); b.setCursor(Qt.PointingHandCursor); b.clicked.connect(lambda checked=False,k=key:self.goto(k)); sb.addWidget(b); self.nav_buttons.append((key,b))

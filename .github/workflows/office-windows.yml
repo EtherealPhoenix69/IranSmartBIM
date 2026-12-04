@@ -1,4 +1,4 @@
-name: Office Professional Windows build
+name: Project BIM Management System Windows build
 on:
   push:
     branches: [master, office-v0.9.4, 'office-*']
@@ -33,14 +33,14 @@ jobs:
       - name: Verify executable exists
         shell: pwsh
         run: |
-          if (!(Test-Path "dist/IranSmartBIM.exe")) { throw "Windows EXE was not created" }
-          $exe = Get-Item "dist/IranSmartBIM.exe"
+          if (!(Test-Path "dist/ProjectBIMManagementSystem.exe")) { throw "Windows EXE was not created" }
+          $exe = Get-Item "dist/ProjectBIMManagementSystem.exe"
           if ($exe.Length -lt 1000000) { throw "Windows EXE is unexpectedly small" }
           Write-Host "Built $($exe.FullName): $($exe.Length) bytes"
       - name: Run packaged EXE smoke test
         shell: pwsh
         run: |
-          $p = Start-Process "dist/IranSmartBIM.exe" -ArgumentList "--smoke-test" -Wait -PassThru
+          $p = Start-Process "dist/ProjectBIMManagementSystem.exe" -ArgumentList "--smoke-test" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Packaged EXE smoke test failed: $($p.ExitCode)" }
       - name: Build Windows installer
         shell: pwsh
@@ -51,23 +51,23 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed" }
           }
           if (!(Test-Path $compiler)) { throw "Inno Setup compiler missing" }
-          $version = python -c "from iran_smart_bim import __version__;print(__version__)"
+          $version = python -c "from project_bim_management_system import __version__;print(__version__)"
           & $compiler "/DMyAppVersion=$version" installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
-          if (!(Test-Path "installer-dist/IranSmartBIM-Setup-$version.exe")) { throw "Installer missing" }
+          if (!(Test-Path "installer-dist/ProjectBIMManagementSystem-Setup-$version.exe")) { throw "Installer missing" }
       - name: Test silent installation, installed EXE and uninstall data preservation
         shell: pwsh
         run: |
           $installer = Get-ChildItem "installer-dist/*.exe" | Select-Object -First 1
           if (!$installer) { throw "Installer missing" }
-          $dir = Join-Path $env:RUNNER_TEMP "IranSmartBIM-install-test"
-          $userdata = Join-Path $env:LOCALAPPDATA "IranSmartBIM"
+          $dir = Join-Path $env:RUNNER_TEMP "Project-BIM-Management-System-install-test"
+          $userdata = Join-Path $env:LOCALAPPDATA "Project BIM Management System"
           New-Item -ItemType Directory -Force $userdata | Out-Null
           $sentinel = Join-Path $userdata "ci-preserve.txt"
           Set-Content $sentinel "preserve user data"
           $p = Start-Process $installer.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`" /TASKS=" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Install failed: $($p.ExitCode)" }
-          $exe = Join-Path $dir "IranSmartBIM.exe"
+          $exe = Join-Path $dir "ProjectBIMManagementSystem.exe"
           if (!(Test-Path $exe)) { throw "Installed EXE missing" }
           $p = Start-Process $exe -ArgumentList "--smoke-test" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Installed EXE smoke test failed" }
@@ -79,12 +79,12 @@ jobs:
       - name: Publish Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: IranSmartBIM-Office-Setup
+          name: Project-BIM-Management-System-Setup
           path: office/installer-dist/*.exe
           if-no-files-found: error
       - name: Publish CI build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: IranSmartBIM-Office-Windows
-          path: office/dist/IranSmartBIM.exe
+          name: Project-BIM-Management-System-Windows
+          path: office/dist/ProjectBIMManagementSystem.exe
           if-no-files-found: error

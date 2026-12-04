@@ -4,11 +4,11 @@ import sqlite3
 
 import pytest
 
-from iran_smart_bim.calculation import calculate_line, calculate_statement_line, statement_line
-from iran_smart_bim.db import connect
-from iran_smart_bim.services.importers import import_price_csv
-from iran_smart_bim.services.pricebook import search_items, update_analysis, get_item
-from iran_smart_bim.services.statements import create_statement, statement_rows, statement_total
+from project_bim_management_system.calculation import calculate_line, calculate_statement_line, statement_line
+from project_bim_management_system.db import connect
+from project_bim_management_system.services.importers import import_price_csv
+from project_bim_management_system.services.pricebook import search_items, update_analysis, get_item
+from project_bim_management_system.services.statements import create_statement, statement_rows, statement_total
 
 
 def test_line():
@@ -219,8 +219,8 @@ def test_statement_period_allocates_fixed_other_direct_proportionally(tmp_path):
 
 
 def test_xlsx_and_pdf_reports_are_written(tmp_path):
-    from iran_smart_bim.services.excel_report import build_estimate_xlsx
-    from iran_smart_bim.services.reporting import pdf_report
+    from project_bim_management_system.services.excel_report import build_estimate_xlsx
+    from project_bim_management_system.services.reporting import pdf_report
     rows = [{
         'item_code': '010101', 'description': 'آیتم آزمایشی ساختمان', 'chapter_title': 'عملیات خاکی',
         'unit': 'm3', 'quantity': 10, 'unit_price': 1000, 'base': 10000,

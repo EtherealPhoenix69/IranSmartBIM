@@ -4,9 +4,9 @@ import sqlite3
 
 import pytest
 
-from iran_smart_bim.db import SCHEMA_VERSION, connect
-from iran_smart_bim.services.backups import create_backup, validate_backup
-from iran_smart_bim.services.statements import create_statement, statement_rows
+from project_bim_management_system.db import SCHEMA_VERSION, connect
+from project_bim_management_system.services.backups import create_backup, validate_backup
+from project_bim_management_system.services.statements import create_statement, statement_rows
 
 
 def _project_with_one_line(connection):

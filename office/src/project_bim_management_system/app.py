@@ -7,11 +7,11 @@ def smoke_test():
     os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
     from PySide6.QtWidgets import QApplication
     from .ui import main_window
-    with tempfile.TemporaryDirectory(prefix='iransmartbim-exe-test-') as directory:
+    with tempfile.TemporaryDirectory(prefix='project-bim-management-system-exe-test-') as directory:
         main_window.DB_PATH=Path(directory)/'smoke.db'
         if not main_window.BUNDLED_PRICEBOOK.is_file():
             raise RuntimeError('Bundled pricebook missing')
-        app=QApplication.instance() or QApplication(['IranSmartBIM smoke'])
+        app=QApplication.instance() or QApplication(['Project BIM Management System smoke'])
         window=main_window.MainWindow()
         try:
             assert window.con.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
@@ -29,11 +29,11 @@ def main():
     from PySide6.QtGui import QFont,QIcon
     from .ui.main_window import MainWindow,QSS,BUNDLE_ROOT
     app=QApplication(sys.argv)
-    app.setApplicationName('IranSmartBIM')
-    app.setOrganizationName('IranSmartBIM')
+    app.setApplicationName('Project BIM Management System')
+    app.setOrganizationName('Project BIM Management System')
     app.setLayoutDirection(Qt.RightToLeft)
     app.setFont(QFont('Segoe UI',10))
-    icon=BUNDLE_ROOT/'assets'/'IranSmartBIM.ico'
+    icon=BUNDLE_ROOT/'assets'/'ProjectBIMManagementSystem.ico'
     if icon.exists():app.setWindowIcon(QIcon(str(icon)))
     app.setStyleSheet(QSS)
     w=MainWindow();w.show()

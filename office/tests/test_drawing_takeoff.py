@@ -1,7 +1,7 @@
 import sqlite3
 import pytest
-from iran_smart_bim.db import connect
-from iran_smart_bim.services.drawing_takeoff import Measurement,preview,apply_measurement
+from project_bim_management_system.db import connect
+from project_bim_management_system.services.drawing_takeoff import Measurement,preview,apply_measurement
 
 def test_dxf_polygon_and_audited_import(tmp_path):
     import ezdxf
