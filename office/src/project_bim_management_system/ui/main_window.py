@@ -156,7 +156,7 @@ class MainWindow(QMainWindow):
         root=QWidget(); self.setCentralWidget(root); outer=QHBoxLayout(root); outer.setContentsMargins(0,0,0,0); outer.setSpacing(0)
         self.sidebar=QFrame(); self.sidebar.setObjectName("Sidebar"); self.sidebar.setFixedWidth(230); sb=QVBoxLayout(self.sidebar); sb.setContentsMargins(14,18,14,14)
         brand=QLabel(APP_NAME); brand.setWordWrap(True); brand.setObjectName("Brand"); sb.addWidget(brand)
-        sub=QLabel("Plan · Measure · Estimate · Build"); sub.setObjectName("BrandSub"); sb.addWidget(sub)
+        sub=QLabel("دفتر فنی و مدیریت ساخت"); sub.setObjectName("BrandSub"); sb.addWidget(sub)
         for key,text,icon in [("dashboard","داشبورد","⌂"),("projects","پروژه و متره","▦"),("pricebook","فهرست‌بها","▤"),("analysis","آنالیز بها","◔"),("coeff","ضرایب پیمان","◫"),("statement","صورت‌وضعیت","▤"),("finance","وضعیت مالی","₿"),("reports","گزارش‌ها","□"),("settings","تنظیمات","⚙")]:
             b=QPushButton(f"{icon}   {text}"); b.setProperty("class","NavButton"); b.setProperty("active",False); b.setCursor(Qt.PointingHandCursor); b.clicked.connect(lambda checked=False,k=key:self.goto(k)); sb.addWidget(b); self.nav_buttons.append((key,b))
         sb.addStretch(); v=QLabel(f"نسخه {APP_VERSION}"); v.setStyleSheet("color:#7ca6c4;font-size:10px;padding:4px 8px;"); sb.addWidget(v)
@@ -192,14 +192,14 @@ class MainWindow(QMainWindow):
         self.section_header(lay,"داشبورد مدیریتی","وضعیت لحظه‌ای پروژه فعال، قرارداد، برآورد و پرداخت‌ها")
         controls=QPushButton("کنترل هزینه و ارزش کسب‌شده (EVM)"); controls.clicked.connect(self.open_cost_control); lay.addWidget(controls)
         grid=QGridLayout()
-        items=[("مبلغ پیمان","0 ریال"),("برآورد فعلی","0 ریال"),("پرداخت‌شده","0 ریال"),("مانده پیمان","0 ریال"),("پیشرفت مالی","0%"),("ردیف‌های متره","0"),("صورت‌وضعیت‌ها","0"),("آخرین صورت‌وضعیت","0 ریال")]
+        items=[("مبلغ پیمان","0 ریال"),("برآورد فعلی","0 ریال"),("پرداخت‌شده","0 ریال"),("مانده مطالبات تأییدشده","0 ریال"),("پیشرفت کارکرد تأییدشده","0%"),("ردیف‌های متره","0"),("صورت‌وضعیت‌ها","0"),("آخرین صورت‌وضعیت","0 ریال")]
         self.metrics=[]
         cards=[]
         for idx,(title,value) in enumerate(items):
             c,v=self.metric(title,value); self.metrics.append(v); cards.append(c); grid.addWidget(c,idx//4,idx%4)
         lay.addLayout(grid)
         lower=QHBoxLayout()
-        card=Card(); cl=QVBoxLayout(card); ttl=QLabel("پیشرفت مالی نسبت به مبلغ مبنای پروژه"); ttl.setObjectName("CardTitle"); cl.addWidget(ttl)
+        card=Card(); cl=QVBoxLayout(card); ttl=QLabel("کارکرد تأییدشده نسبت به مبلغ مبنای پروژه"); ttl.setObjectName("CardTitle"); cl.addWidget(ttl)
         self.progress_fin=QProgressBar(); self.progress_fin.setRange(0,100); self.progress_fin.setTextVisible(True); self.progress_fin.setMinimumHeight(24); cl.addWidget(self.progress_fin)
         self.dashboard_hint=QLabel("پروژه‌ای انتخاب نشده است."); self.dashboard_hint.setObjectName("PageSub"); cl.addWidget(self.dashboard_hint); lower.addWidget(card,2)
         quick=Card(); ql=QVBoxLayout(quick); ql.addWidget(QLabel("دسترسی سریع",objectName="CardTitle"))
@@ -248,7 +248,7 @@ class MainWindow(QMainWindow):
         lay.addWidget(tabs,1)
     def build_pricebook(self,lay):
         self.section_header(lay,"فهرست‌بها","جستجوی لحظه‌ای، فیلتر فصل، انتخاب و افزودن مستقیم به متره")
-        filters=Card(); fl=QGridLayout(filters); self.plyear=QComboBox(); self.pldisc=QComboBox(); self.chfilter=QComboBox(); self.psearch=QLineEdit(); self.psearch.setPlaceholderText("جستجوی کد یا شرح... (لحظه‌ای)"); self.psearch.textChanged.connect(lambda _:self.queue_price_search());
+        filters=Card(); fl=QGridLayout(filters); self.plyear=QComboBox(); self.pldisc=QComboBox(); self.chfilter=QComboBox(); self.psearch=QLineEdit(); self.psearch.setPlaceholderText("جستجوی کد یا شرح... (لحظه‌ای)"); self.psearch.textChanged.connect(lambda _:self.queue_price_search()); self.plyear.currentIndexChanged.connect(self.on_pricebook_filter_changed); self.pldisc.currentIndexChanged.connect(self.on_pricebook_filter_changed); self.chfilter.currentIndexChanged.connect(lambda _:self.refresh_pricebook());
         for lab,x in [("سال",self.plyear),("رشته",self.pldisc),("فصل",self.chfilter),("جستجو",self.psearch)]: pass
         fl.addWidget(QLabel("سال"),0,0); fl.addWidget(self.plyear,0,1); fl.addWidget(QLabel("رشته"),0,2); fl.addWidget(self.pldisc,0,3); fl.addWidget(QLabel("فصل"),0,4); fl.addWidget(self.chfilter,0,5); fl.addWidget(QLabel("جستجو"),1,0); fl.addWidget(self.psearch,1,1,1,5); lay.addWidget(filters)
         body=QHBoxLayout(); self.ptable=QTableWidget(0,6); self.ptable.setHorizontalHeaderLabels(["کد","شرح","فصل","واحد","قیمت واحد","وضعیت"]); self.ptable.setSelectionMode(QAbstractItemView.ExtendedSelection); self.ptable.setSelectionBehavior(QAbstractItemView.SelectRows); self.ptable.itemSelectionChanged.connect(self.show_price_details); self.ptable.cellDoubleClicked.connect(lambda r,c:self.select_price()); self.ptable.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch); body.addWidget(self.ptable,3)
@@ -296,7 +296,7 @@ class MainWindow(QMainWindow):
         if dialog.exec()!=QDialog.Accepted:return
         if QMessageBox.question(self,'تأیید','مبالغ از سند اصلی بررسی شده‌اند؟ مقدار و قیمت تاریخی تغییر نمی‌کنند.')!=QMessageBox.Yes:return
         try:
-            adopt_legacy_statement(self.con,self.project_id,sid,day.text(),actor.text(),evidence.text(),deductions.text());self.refresh_statements();self.refresh_finance()
+            adopt_legacy_statement(self.con,self.project_id,sid,day.text(),actor.text(),evidence.text(),deductions.text());self.refresh_statements();self.refresh_finance();self.apply_project_summary()
         except Exception as exc:QMessageBox.warning(self,'خطا',str(exc))
     def change_statement_status(self,target):
         sid,rows=self.current_statement_rows()
@@ -350,13 +350,6 @@ class MainWindow(QMainWindow):
             if item['discipline'] not in seen:
                 self.pldisc.addItem(item['discipline']); seen.add(item['discipline'])
         self.plyear.blockSignals(False); self.pldisc.blockSignals(False)
-        for widget,slot in [(self.plyear,self.on_pricebook_filter_changed),(self.pldisc,self.on_pricebook_filter_changed)]:
-            try: widget.currentIndexChanged.disconnect(slot)
-            except (TypeError,RuntimeError): pass
-            widget.currentIndexChanged.connect(slot)
-        try: self.chfilter.currentIndexChanged.disconnect()
-        except (TypeError,RuntimeError): pass
-        self.chfilter.currentIndexChanged.connect(lambda _=None:self.refresh_pricebook())
         self.load_chapters()
         selected_id=self.project_id
         self.project_combo.blockSignals(True); self.project_combo.clear()
@@ -378,14 +371,15 @@ class MainWindow(QMainWindow):
     def queue_price_search(self): self.search_timer.start()
     def refresh_pricebook(self):
         if not hasattr(self,'ptable'): return
-        if not self.plyear.currentText() or not self.pldisc.currentText(): return
+        if not self.plyear.currentText() or not self.pldisc.currentText():
+            self.current_price_rows=[]; self.ptable.setRowCount(0); self.show_price_details(); return
         rows=search_items(self.con,int(self.plyear.currentText()),self.pldisc.currentText(),self.psearch.text(),self.chfilter.currentData() or '',5000)
         self.current_price_rows = list(rows)
         self.ptable.setRowCount(0)
         for r in rows:
             i=self.ptable.rowCount(); self.ptable.insertRow(i); vals=[r['code'],r['description'],f"{r['chapter_code']} - {r['chapter_title']}",r['unit'],f"{r['unit_price']:,.0f}","موجود" if r['price_status']=='available' else "بدون قیمت"]
             for c,v in enumerate(vals): self.ptable.setItem(i,c,QTableWidgetItem(str(v)))
-        self.statusBar().showMessage(f"{len(rows)} ردیف نمایش داده شد")
+        self.show_price_details(); self.statusBar().showMessage(f"{len(rows)} ردیف نمایش داده شد")
     def selected_price_rows(self):
         out=[]; seen=set()
         for idx in self.ptable.selectionModel().selectedRows():
@@ -395,8 +389,11 @@ class MainWindow(QMainWindow):
         return out
     def show_price_details(self):
         rows=self.selected_price_rows()
-        if not rows: return
-        r=rows[0]; self.selected_item_id=int(r['id']); self.det_code.setText(str(r['code'])); self.det_ch.setText(f"فصل: {r['chapter_code']} - {r['chapter_title']}"); self.det_unit.setText(f"واحد: {r['unit']}"); self.det_price.setText(f"قیمت واحد: {r['unit_price']:,.0f} ریال" if float(r['unit_price'] or 0)>0 and r['price_status']=='available' else 'قیمت واحد: تعریف نشده / نامعتبر'); self.det_source.setText(f"منبع: {r['source'] or '-'}"); self.det_desc.setPlainText(r['description']); m=float(r['material_share'] or 0); l=float(r['labor_share'] or 0); e=float(r['equipment_share'] or 0); self.det_analysis.setText(f"آنالیز: مصالح {m:.1f}% | دستمزد {l:.1f}% | ماشین‌آلات {e:.1f}% | سایر {max(0,100-m-l-e):.1f}%"); self.analysis_summary.setText(f"ردیف انتخاب‌شده: {r['code']} — {r['description']}\nمصالح {m:.1f}% | دستمزد {l:.1f}% | ماشین‌آلات {e:.1f}% | سایر {max(0,100-m-l-e):.1f}%")
+        if not rows:
+            for field in (self.det_code,self.det_ch,self.det_unit,self.det_price,self.det_source,self.det_analysis,self.analysis_summary): field.setText('-')
+            self.det_desc.clear()
+            return
+        r=rows[0]; self.det_code.setText(str(r['code'])); self.det_ch.setText(f"فصل: {r['chapter_code']} - {r['chapter_title']}"); self.det_unit.setText(f"واحد: {r['unit']}"); self.det_price.setText(f"قیمت واحد: {r['unit_price']:,.0f} ریال" if float(r['unit_price'] or 0)>0 and r['price_status']=='available' else 'قیمت واحد: تعریف نشده / نامعتبر'); self.det_source.setText(f"منبع: {r['source'] or '-'}"); self.det_desc.setPlainText(r['description']); m=float(r['material_share'] or 0); l=float(r['labor_share'] or 0); e=float(r['equipment_share'] or 0); self.det_analysis.setText(f"آنالیز: مصالح {m:.1f}% | دستمزد {l:.1f}% | ماشین‌آلات {e:.1f}% | سایر {max(0,100-m-l-e):.1f}%"); self.analysis_summary.setText(f"ردیف انتخاب‌شده: {r['code']} — {r['description']}\nمصالح {m:.1f}% | دستمزد {l:.1f}% | ماشین‌آلات {e:.1f}% | سایر {max(0,100-m-l-e):.1f}%")
     def select_price(self):
         rows=self.selected_price_rows()
         if not rows: return
@@ -466,6 +463,9 @@ class MainWindow(QMainWindow):
         if hasattr(self,'project_total'): self.project_total.setText('جمع: 0 ریال')
         if hasattr(self,'sttotal'): self.sttotal.setText('جمع صورت‌وضعیت: 0 ریال')
         if hasattr(self,'finance_total'): self.finance_total.setText('مجموع پرداخت‌ها: 0 ریال')
+        if hasattr(self,'certified_summary'): self.certified_summary.clear()
+        self.selected_item_id=None
+        if hasattr(self,'selcode'): self.selcode.clear()
         self.apply_project_summary()
 
     def new_project(self):
@@ -501,7 +501,9 @@ class MainWindow(QMainWindow):
         if not self.project_id:return []
         return [dict(r) for r in self.con.execute('SELECT c.name,c.code,c.kind,COALESCE(pc.value,c.value) value,c.basis,pc.sequence,pc.enabled FROM project_coefficients pc JOIN coefficients c ON c.id=pc.coefficient_id WHERE pc.project_id=? AND pc.enabled=1 ORDER BY pc.sequence,c.id',(self.project_id,)).fetchall()]
     def refresh_takeoff(self):
-        if not hasattr(self,'tkt') or not self.project_id:return
+        if not hasattr(self,'tkt'): return
+        if not self.project_id:
+            self.tkt.setRowCount(0); self.project_total.setText('جمع: 0 ریال'); return
         self.tkt.setEditTriggers(QAbstractItemView.NoEditTriggers)
         rows=self.con.execute('SELECT * FROM takeoff_lines WHERE project_id=? ORDER BY id',(self.project_id,)).fetchall(); self.tkt.setRowCount(0); total=0
         for x in rows:
@@ -598,7 +600,7 @@ class MainWindow(QMainWindow):
         try:
             sid,total=create_statement(self.con,self.project_id,self.sno.value(),self.period.text(),self.adj.value()/100.0,
                                        coefficients=self.get_coefficients(),current_quantities=quantities, adjustment_source=self.adjustment_source.text(),as_of=self.as_of.text(),scope=self.statement_scope.currentText())
-            rows=statement_rows(self.con,sid); self.render_statement(rows,total); self.refresh_statements(); self.apply_project_summary()
+            rows=statement_rows(self.con,sid); self.render_statement(rows,total); self.refresh_statements(preferred_id=sid); self.apply_project_summary()
             created_no=self.sno.value()
             next_no=int(self.con.execute('SELECT COALESCE(MAX(statement_no),0)+1 FROM statements WHERE project_id=?',(self.project_id,)).fetchone()[0])
             self.sno.setValue(min(9999,next_no))
@@ -611,8 +613,10 @@ class MainWindow(QMainWindow):
             i=self.st.rowCount();self.st.insertRow(i);vals=[r['item_code'],r['description'],r['quantity_current'],r['quantity_previous'],r['quantity_to_date'],r['unit_price'],r['amount_current'],r['adjustment_amount'],r['final_amount']]
             for c,v in enumerate(vals):self.st.setItem(i,c,QTableWidgetItem(f'{v:,.3f}' if c in (2,3,4) else f'{v:,.0f}' if isinstance(v,(int,float)) else str(v)))
         self.sttotal.setText(f"جمع صورت‌وضعیت: {total:,.0f} ریال")
-    def refresh_statements(self):
+    def refresh_statements(self, preferred_id=None):
         if not hasattr(self,'st') or not hasattr(self,'statement_archive'): return
+        selected=self.statement_archive.item(self.statement_archive.currentRow(),0)
+        wanted=preferred_id if preferred_id is not None else (selected.data(Qt.UserRole) if selected else None)
         self.statement_archive.blockSignals(True); self.statement_archive.setRowCount(0)
         if self.project_id:
             rows=self.con.execute('''SELECT s.id,s.statement_no,s.period,s.created_at,s.status,COALESCE(SUM(sl.final_amount),0) total
@@ -626,7 +630,8 @@ class MainWindow(QMainWindow):
                     self.statement_archive.setItem(i,col,cell)
         self.statement_archive.blockSignals(False)
         if self.statement_archive.rowCount():
-            self.statement_archive.selectRow(0); self.show_archived_statement()
+            index=next((i for i in range(self.statement_archive.rowCount()) if self.statement_archive.item(i,0).data(Qt.UserRole)==wanted),0)
+            self.statement_archive.selectRow(index); self.show_archived_statement()
         else:
             self.st.setRowCount(0); self.sttotal.setText('جمع صورت‌وضعیت: 0 ریال')
 
@@ -637,7 +642,7 @@ class MainWindow(QMainWindow):
         cell=self.statement_archive.item(row,0)
         if not cell: return
         sid=cell.data(Qt.UserRole)
-        if sid is None: return
+        if sid is None or not self.con.execute('SELECT 1 FROM statements WHERE id=? AND project_id=?',(sid,self.project_id)).fetchone(): return
         rows=statement_rows(self.con,int(sid)); total=sum(float(x['final_amount'] or 0) for x in rows)
         self.render_statement(rows,total)
         f=self.con.execute('SELECT * FROM statement_finance WHERE statement_id=?',(sid,)).fetchone()
@@ -667,10 +672,9 @@ class MainWindow(QMainWindow):
         if hasattr(self,'statement_archive') and self.statement_archive.currentRow()>=0:
             item=self.statement_archive.item(self.statement_archive.currentRow(),0)
             if item: statement_id=item.data(Qt.UserRole)
-        if statement_id is None:
-            row=self.con.execute('SELECT id FROM statements WHERE project_id=? ORDER BY statement_no DESC LIMIT 1',(self.project_id,)).fetchone()
-            statement_id=row['id'] if row else None
-        return (int(statement_id),statement_rows(self.con,int(statement_id))) if statement_id else (None,[])
+        if statement_id is None or not self.con.execute('SELECT 1 FROM statements WHERE id=? AND project_id=?',(statement_id,self.project_id)).fetchone():
+            return None,[]
+        return int(statement_id),statement_rows(self.con,int(statement_id))
     def export_statement_excel(self): self.export_statement_file('xlsx')
     def export_statement_pdf(self): self.export_statement_file('pdf')
     def export_statement_file(self,kind):
@@ -705,17 +709,15 @@ class MainWindow(QMainWindow):
         latest=self.con.execute('SELECT id FROM statements WHERE project_id=? ORDER BY statement_no DESC LIMIT 1',(self.project_id,)).fetchone()
         latest_total=sum(float(row['final_amount'] or 0) for row in statement_rows(self.con,latest['id'])) if latest else 0.0
         basis=contract if contract>0 else estimate
-        remaining=max(0.0,basis-paid)
-        earned=float(self.con.execute('''
-            SELECT COALESCE(SUM(sl.final_amount),0)
-            FROM statement_lines sl JOIN statements s ON s.id=sl.statement_id
-            WHERE s.project_id=?
-        ''',(self.project_id,)).fetchone()[0])
+        certified=summary(self.con,self.project_id)
+        remaining=float(certified['outstanding'])
+        earned=float(certified['work'])
+        missing=certified['legacy_approved_without_snapshot']
         progress=(earned/basis*100.0) if basis>0 else 0.0
-        values=[f'{contract:,.0f} ریال',f'{estimate:,.0f} ریال',f'{paid:,.0f} ریال',f'{remaining:,.0f} ریال',f'{min(100,progress):.1f}%',str(count),str(statements),f'{latest_total:,.0f} ریال']
+        values=[f'{contract:,.0f} ریال',f'{estimate:,.0f} ریال',f'{paid:,.0f} ریال','نامشخص' if missing else f'{remaining:,.0f} ریال','نامشخص' if missing or basis<=0 else f'{progress:.1f}%',str(count),str(statements),f'{latest_total:,.0f} ریال']
         for label,value in zip(self.metrics,values): label.setText(value)
-        if hasattr(self,'progress_fin'): self.progress_fin.setValue(int(min(100,max(0,progress))))
-        if hasattr(self,'dashboard_hint'): self.dashboard_hint.setText(f"پروژه فعال: {project['name']} | کارکرد ثبت‌شده: {earned:,.0f} ریال | پرداخت: {paid:,.0f} ریال")
+        if hasattr(self,'progress_fin'): self.progress_fin.setValue(0 if missing else int(min(100,max(0,progress))))
+        if hasattr(self,'dashboard_hint'): self.dashboard_hint.setText(f"پروژه فعال: {project['name']} | کارکرد تأییدشده دارای اطلاعات مالی: {earned:,.0f} ریال | پرداخت: {paid:,.0f} ریال" + (f" | {missing} صورت‌وضعیت قدیمی فاقد اطلاعات مالی" if missing else ""))
     def manage_deduction_rules(self):
         if not self.project_id: return
         rows=self.con.execute('SELECT * FROM deduction_rules WHERE project_id=? ORDER BY id',(self.project_id,)).fetchall()
@@ -751,7 +753,7 @@ class MainWindow(QMainWindow):
         if not hasattr(self,'finance_table'): return
         self.finance_table.setRowCount(0)
         if not self.project_id:
-            self.finance_total.setText('مجموع پرداخت‌ها: 0 ریال'); return
+            self.finance_total.setText('مجموع پرداخت‌ها: 0 ریال'); self.certified_summary.clear(); return
         rows=self.con.execute('SELECT * FROM project_payments WHERE project_id=? ORDER BY payment_date DESC,id DESC',(self.project_id,)).fetchall()
         total=0.0
         for row in rows:
@@ -763,7 +765,7 @@ class MainWindow(QMainWindow):
                 self.finance_table.setItem(i,col,item)
         self.finance_total.setText(f'مجموع پرداخت‌ها: {total:,.0f} ریال')
         s=summary(self.con,self.project_id)
-        self.certified_summary.setText(f"کارکرد تأییدشده: {s['work']:,} | تعدیل: {s['adjustment']:,} | کسور: {s['deductions']:,} | خالص تأیید: {s['approved']:,} | پرداخت: {s['paid']:,} | مانده: {s['outstanding']:,} ریال | سوابق قدیمی بدون Snapshot: {s['legacy_approved_without_snapshot']}")
+        self.certified_summary.setText(f"خلاصه سوابق دارای اطلاعات مالی: کارکرد تأییدشده: {s['work']:,} | تعدیل: {s['adjustment']:,} | کسور: {s['deductions']:,} | خالص تأیید: {s['approved']:,} | پرداخت: {s['paid']:,} | مانده: {s['outstanding']:,} ریال | سوابق قدیمی بدون Snapshot: {s['legacy_approved_without_snapshot']}")
 
     def remove_payment(self):
         row=self.finance_table.currentRow()
